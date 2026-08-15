@@ -545,6 +545,7 @@ function saveAnalysis(i){
 }
 
 function removeEntry(i){
+  if(!confirm("Bu kaydı silmek istediğine emin misin? Geri alınamaz.")) return;
   S.log.splice(i,1);
   S.log.forEach((e,j)=>e.day=j+1);
   if(S.active>=S.log.length)S.active=S.log.length?S.log.length-1:null;
