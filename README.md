@@ -42,6 +42,37 @@ It started as a personal ritual (one album a day, each chosen by following a thr
 
 No AI is involved, so nothing is made up: everything shown is linked to its source. Highlights are picked by keyword matching (editable in Settings), not by meaning.
 
+## Write-ups with your own AI (optional)
+
+Albumboxd itself never calls an AI. If you'd like a deeper write-up of an album, ask the assistant you already use (Claude, ChatGPT, Gemini…) and paste its answer into the album's **Long note / analysis** field. This is the prompt I use; fill in the brackets.
+
+```text
+I just listened to [ALBUM] by [ARTIST] ([YEAR]). My quick reaction: [YOUR NOTE].
+
+Write a short analysis of this album in plain text (no markdown), about 400–600 words, in these five sections with these exact headings:
+
+ERA & CONTEXT: where the artist was at the time, the scene and what was happening around the record.
+LINEAGE: what it grew out of and what it went on to influence. Name specific artists and records.
+MUSICAL ANATOMY: production, arrangement, sound; the people behind it (producer, engineer, key players).
+LYRICAL WORLD: recurring themes and images. Paraphrase; quote no more than a few words of any lyric.
+BEHIND THE SCENES: recording stories and trivia that are actually documented.
+
+Then one line starting with "MY TAKE:" that responds to my reaction: agree or push back, with a reason.
+
+Rules:
+- Only state facts you are confident are documented. If you are unsure, say "unverified" or leave it out. Never invent quotes, dates, chart positions or anecdotes.
+- Name where a claim comes from when you can (an interview, a book, the liner notes).
+- Don't reproduce lyrics.
+```
+
+Want a next listen? Add this line to the same chat:
+
+```text
+Suggest ONE album to listen to next that connects to this one through a concrete link (same producer, shared session players, label or scene, a sample or cover, a stated influence). Name the link and explain it in two sentences. If you can't verify a link, pick a different album.
+```
+
+AI answers can still be wrong, so check anything surprising against the MusicBrainz and Wikipedia links on the album page.
+
 ## Your data
 
 - Everything lives in your browser's `localStorage`. Nothing is sent anywhere except the lookups above.
@@ -79,7 +110,7 @@ Tip: your worker answers anyone who knows its URL. To keep your Genius quota to 
 
 ## Türkçe özet
 
-Albumboxd, albümler için bir Letterboxd. Dinlediğini logla, yarım yıldızla puanla, ♥ ve not ekle. Künye MusicBrainz'den, kapak Cover Art Archive'dan, bağlam Wikipedia'dan otomatik gelir. Hesap ve sunucu yok: veri tarayıcında kalır, düzenli olarak *Ayarlar → Dışa aktar* ile yedekle. Ruh hâli takibi ve günlük ritüel (gün sayacı, wildcard, zincir) Ayarlar'dan açılan opsiyonel modüller.
+Albumboxd, albümler için bir Letterboxd. Dinlediğini logla, yarım yıldızla puanla, ♥ ve not ekle. Künye MusicBrainz'den, kapak Cover Art Archive'dan, bağlam Wikipedia'dan otomatik gelir. Hesap ve sunucu yok: veri tarayıcında kalır, düzenli olarak *Ayarlar → Dışa aktar* ile yedekle. Ruh hâli takibi ve günlük ritüel (gün sayacı, wildcard, zincir) Ayarlar'dan açılan opsiyonel modüller. Derin analiz için yukarıdaki hazır prompt'u kendi yapay zekana ver, çıktıyı albümün *Uzun not / analiz* alanına yapıştır.
 
 ## License
 
