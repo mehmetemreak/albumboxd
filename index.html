@@ -2,292 +2,562 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Albumboxd</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐰</text></svg>"><style>
-  :root {
+<meta name="description" content="A Letterboxd-style diary for albums. Runs in your browser, no account, no server." />
+<meta name="theme-color" content="#0E0D0C" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐰</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
     --bg:#0E0D0C; --panel:#151310; --panel2:#12100D; --hover:#1B1814; --dash:#26221C;
-    --border:#3A342C; --text:#EDE6D6;
-    --muted:#8A8072; --faint:#5A5348; --gold:#C9A24B; --gold-h:#D9B461;
-    --body:#C9C2B4; --red:#C9704B;
+    --border:#3A342C; --text:#EDE6D6; --muted:#8A8072; --faint:#5A5348;
+    --gold:#C9A24B; --gold-h:#D9B461; --body:#C9C2B4; --red:#C9704B; --heart:#D9605A;
+    --tile:150px; --radius:6px;
   }
-  body.light {
+  body.light{
     --bg:#F2EEE6; --panel:#FAF7F1; --panel2:#EFEAE0; --hover:#E7E1D4; --dash:#DDD6C7;
-    --border:#CFC7B6; --text:#2A2620;
-    --muted:#6B6355; --faint:#9A9284;
-    --body:#4A443A;
+    --border:#CFC7B6; --text:#2A2620; --muted:#6B6355; --faint:#9A9284; --body:#4A443A;
   }
-  body.compact .card{padding:10px 12px;margin-bottom:10px}
-  body.compact .card-head{margin:-10px -12px 8px;padding:6px 12px}
-  body.compact .card p,body.compact .card li,body.compact .card td{font-size:12px;line-height:1.5}
+  body.compact{--tile:110px}
+  body.roomy{--tile:200px}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;display:flex}
-  .display{font-family:'Fraunces',serif}.mono{font-family:'IBM Plex Mono',monospace}
-  aside{width:250px;flex-shrink:0;border-right:1px solid var(--border);padding:20px;display:flex;flex-direction:column}
-  aside h2{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:14px}
-  .day-badge{font-size:11px;color:var(--gold);border:1px solid var(--border);border-radius:4px;padding:4px 8px;margin-bottom:16px;display:inline-block}
-  .wild{color:var(--red);border-color:rgba(201,112,75,.5)}
-  .arc-item{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:none;border-left:2px solid transparent;color:var(--muted);padding:6px 8px;border-radius:0 4px 4px 0;cursor:pointer;font-size:13px;font-family:inherit;overflow:hidden;transition:color .15s,border-color .15s}
-  .arc-item:hover{color:var(--text)} .arc-item.active{background:var(--hover);color:var(--gold);border-left-color:var(--gold)}
-  .arc-item .meta{min-width:0;flex:1}
-  .arc-item .meta span.t{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .arc-item small{display:block;font-size:10px;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .cover-thumb{width:26px;height:26px;border-radius:3px;object-fit:cover;flex-shrink:0;background:var(--hover)}
-  .cover-big{width:var(--coversize,84px);height:var(--coversize,84px);border-radius:6px;object-fit:cover;flex-shrink:0;border:1px solid var(--border)}
-  .stamp{display:inline-block;transform:rotate(-5deg);border:1.5px solid var(--gold);color:var(--gold);font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;padding:3px 9px;border-radius:3px;opacity:.85}
-  .stamp.wildstamp{border-color:var(--red);color:var(--red)}
-  .side-foot{margin-top:auto;padding-top:16px;display:flex;gap:8px}
-  .mini{font-size:10px;color:var(--faint);background:none;border:1px solid var(--border);border-radius:3px;padding:3px 8px;cursor:pointer;font-family:inherit}
-  .mini:hover{color:var(--muted)}
-  main{flex:1;padding:36px 24px;max-width:780px}
-  h1{font-size:24px;margin-bottom:4px}
-  .sub{font-size:11px;color:var(--muted);margin-bottom:24px}
-  .tabs{display:flex;gap:6px;margin-bottom:20px}
-  .tab{font-size:12px;background:none;border:1px solid var(--border);color:var(--muted);border-radius:4px;padding:6px 12px;cursor:pointer;font-family:inherit}
-  .tab.on{color:var(--gold);border-color:var(--gold)}
-  .form{border:1px solid var(--border);background:var(--panel);border-radius:8px;padding:20px;margin-bottom:24px}
-  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
-  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px}
-  input,textarea,select{background:transparent;border:1px solid var(--border);border-radius:4px;padding:8px 12px;font-size:13px;color:var(--text);font-family:inherit;width:100%}
+  html{scroll-behavior:smooth}
+  body{overflow-x:hidden;background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
+  .display{font-family:'Fraunces',Georgia,serif}.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+  a{color:inherit}
+  button{font-family:inherit;color:inherit}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+  /* header */
+  header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+  .hbar{display:flex;align-items:center;gap:18px;height:58px}
+  .logo{font-family:'Fraunces',serif;font-weight:700;font-size:21px;text-decoration:none;letter-spacing:-.3px;white-space:nowrap}
+  .logo span{color:var(--gold)}
+  nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+  nav::-webkit-scrollbar{display:none}
+  nav a{font-size:12px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);text-decoration:none;padding:8px 10px;border-radius:4px;white-space:nowrap}
+  nav a:hover{color:var(--text)} nav a.on{color:var(--text);box-shadow:inset 0 -2px 0 var(--gold)}
+  .daychip{font-size:11px;color:var(--gold);border:1px solid var(--border);border-radius:4px;padding:4px 8px;white-space:nowrap}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--gold);color:var(--bg);border:none;font-weight:600;font-size:13px;padding:9px 16px;border-radius:4px;cursor:pointer;white-space:nowrap}
+  .btn:hover{background:var(--gold-h)} .btn:disabled{background:var(--faint);cursor:wait}
+  .btn.ghost{background:none;color:var(--muted);border:1px solid var(--border);font-weight:500}
+  .btn.ghost:hover{color:var(--text);border-color:var(--muted)}
+  .btn.sm{font-size:11px;padding:5px 10px}
+  .btn.danger{background:none;border:1px solid rgba(201,112,75,.5);color:var(--red)}
+  .icon-btn{background:none;border:none;cursor:pointer;color:var(--faint);font-size:18px;line-height:1;padding:4px}
+  .icon-btn:hover{color:var(--text)}
+
+  main.wrap{padding-top:28px;padding-bottom:80px;min-height:70vh}
+  .banner{font-size:12px;border:1px solid var(--border);background:var(--panel);border-radius:var(--radius);padding:10px 14px;margin-bottom:18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;color:var(--body)}
+  .banner.warn{border-color:rgba(201,112,75,.5);color:var(--red)}
+  .banner .sp{flex:1}
+  .err{font-size:12px;color:var(--red);border:1px solid rgba(201,112,75,.4);border-radius:4px;padding:8px 12px;margin-bottom:16px}
+
+  /* section heads (letterboxd-style small caps rule) */
+  .sh{display:flex;align-items:baseline;gap:10px;border-bottom:1px solid var(--border);padding-bottom:6px;margin:0 0 14px}
+  .sh h2{font-size:12px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+  .sh .r{margin-left:auto;font-size:11px;color:var(--faint)}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+  input,textarea,select{background:transparent;border:1px solid var(--border);border-radius:4px;padding:8px 11px;font-size:13px;color:var(--text);font-family:inherit;width:100%}
   input:focus,textarea:focus,select:focus{outline:none;border-color:var(--gold)}
   input::placeholder,textarea::placeholder{color:var(--faint)}
   select option{background:var(--panel)}
-  textarea{resize:vertical;min-height:60px}
-  label{font-size:10px;color:var(--faint);text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:4px}
-  button.go{display:inline-flex;align-items:center;gap:8px;background:var(--gold);color:var(--bg);border:none;font-weight:500;font-size:13px;padding:8px 16px;border-radius:4px;cursor:pointer;font-family:inherit}
-  button.go:hover{background:var(--gold-h)} button.go:disabled{background:var(--faint);cursor:wait}
-  .err{font-size:12px;color:var(--red);border:1px solid rgba(201,112,75,.4);border-radius:4px;padding:8px 12px;margin-bottom:20px}
-  .note{font-size:11px;color:var(--faint);line-height:1.5;margin-top:8px}
-  .head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px}
-  .head .t{font-size:22px}.head .a{font-size:13px;color:var(--muted)}
-  .del{background:none;border:none;color:var(--faint);cursor:pointer;font-size:16px}.del:hover{color:var(--red)}
-  .card{border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:14px;transition:border-color .18s}
-  .card:hover{border-color:#4A4436}
-  .card-head{display:flex;align-items:baseline;gap:8px;margin:-16px -16px 12px;padding:8px 16px;background:var(--panel2);border-bottom:1px dashed var(--border);border-radius:8px 8px 0 0}
-  .card-head .l{font-size:13px;font-weight:500}.card-head .h{font-size:10px;color:var(--faint);margin-left:auto}
-  .card p,.card li,.card td,.card th{font-size:13px;color:var(--body);line-height:1.65}
-  .card ul{list-style:none}
-  .card li{padding:3px 0;border-bottom:1px dashed var(--dash)}.card li:last-child{border-bottom:none}
-  .card li b{color:var(--text);font-weight:500}
-  .tag{display:inline-block;font-size:10px;color:var(--gold);border:1px solid var(--border);border-radius:3px;padding:1px 6px;margin:2px 3px 2px 0}
-  .src{font-size:10px;color:var(--faint);margin-top:8px}.src a{color:var(--muted)}
-  .empty{border:1px dashed var(--border);border-radius:8px;padding:36px;text-align:center;font-size:13px;color:var(--muted)}
-  .analysis{white-space:pre-wrap;max-height:220px;overflow-y:auto;padding-right:6px}
-  body.nocover .cover-big{display:none}
+  textarea{resize:vertical;min-height:70px;line-height:1.5}
+  .toolbar input{max-width:260px}.toolbar select{width:auto}
+  label.f{font-size:10px;color:var(--faint);text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:5px}
+  .note{font-size:11px;color:var(--faint);line-height:1.5}
+
+  /* grid */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tile),1fr));gap:14px}
+  .tile{position:relative;aspect-ratio:1;border-radius:4px;overflow:hidden;background:var(--hover);cursor:pointer;text-decoration:none;display:block;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+  .tile::after{content:"";position:absolute;inset:0;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(221,238,255,.12);pointer-events:none;transition:box-shadow .15s}
+  .tile:hover::after,.tile:focus-visible::after{box-shadow:inset 0 0 0 3px var(--gold)}
+  .tile img{width:100%;height:100%;object-fit:cover;display:block}
+  .fallback{width:100%;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:10px;font-family:'Fraunces',serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+  .fallback b{font-size:14px;line-height:1.15;font-weight:600}.fallback small{font-size:10px;opacity:.8;font-family:'Inter',sans-serif;margin-top:3px}
+  .chip{position:absolute;top:6px;left:6px;font-family:'IBM Plex Mono',monospace;font-size:10px;background:rgba(14,13,12,.78);color:#EDE6D6;border-radius:3px;padding:2px 6px;z-index:2}
+  .chip.wild{background:var(--red);color:#fff}
+  .tile .ov{position:absolute;inset:auto 0 0 0;padding:22px 8px 7px;background:linear-gradient(transparent,rgba(0,0,0,.85));display:flex;align-items:center;gap:6px;opacity:0;transition:opacity .15s;z-index:2}
+  .tile:hover .ov,.tile:focus-visible .ov{opacity:1}
+  .tile .ov .st{color:var(--gold);font-size:12px;letter-spacing:-1px}
+  .tile .ov .ht{color:var(--heart);font-size:12px;margin-left:auto}
+  .under{margin-top:6px;font-size:11px;color:var(--faint);display:flex;gap:6px;align-items:center}
+  .under .st{color:var(--gold);letter-spacing:-1px}.under .ht{color:var(--heart)}
+  @media (hover:none){.tile .ov{display:none}}
+  .cell{min-width:0}
+
+  /* empty / onboarding */
+  .hero{text-align:center;padding:56px 20px 40px;border:1px dashed var(--border);border-radius:10px}
+  .hero h1{font-size:34px;line-height:1.1;margin-bottom:12px}
+  .hero p{color:var(--body);font-size:14px;line-height:1.6;max-width:520px;margin:0 auto 22px}
+  .hero .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .how{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px;text-align:left}
+  .how div{border:1px solid var(--border);border-radius:var(--radius);padding:14px;font-size:12px;color:var(--body);line-height:1.55}
+  .how b{display:block;font-size:13px;color:var(--text);margin-bottom:4px}
+
+  /* stars */
+  .stars{color:var(--gold);letter-spacing:-1px;white-space:nowrap}
+  .srate{position:relative;display:inline-block;font-size:30px;line-height:1;cursor:pointer;user-select:none;-webkit-user-select:none}
+  .srate .bg{color:var(--border)}
+  .srate .fg{position:absolute;top:0;left:0;overflow:hidden;white-space:nowrap;color:var(--gold);pointer-events:none}
+  .srate .hit{position:absolute;inset:0;display:grid;grid-template-columns:repeat(10,1fr)}
+  .srate .hit button{background:none;border:none;cursor:pointer;padding:0}
+  .heart-tog{background:none;border:none;cursor:pointer;font-size:28px;line-height:1;color:var(--faint);padding:0 4px}
+  .heart-tog.on{color:var(--heart)}
+  .rate-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .rate-row .val{font-size:12px;color:var(--muted);min-width:40px}
+
+  /* modal */
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:none;align-items:flex-start;justify-content:center;padding:6vh 14px;overflow-y:auto}
+  .modal-bg.open{display:flex}
+  .modal{background:var(--panel);border:1px solid var(--border);border-radius:10px;width:100%;max-width:620px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .modal h3{font-size:20px;margin-bottom:4px}
+  .modal .mh{display:flex;align-items:flex-start;gap:10px;margin-bottom:16px}
+  .modal .mh .sub{font-size:11px;color:var(--faint)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  .fld{margin-bottom:14px}
+  details.box{border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;margin-bottom:14px}
+  details.box summary{cursor:pointer;font-size:12px;color:var(--muted);font-weight:500}
+  details.box[open] summary{margin-bottom:12px}
+  .affect{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center}
+  .mfoot{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:6px;flex-wrap:wrap}
+  .mfoot .note{margin-right:auto}
+
+  /* album page */
+  .album{position:relative}
+  .backdrop{position:absolute;left:50%;transform:translateX(-50%);top:-28px;width:100vw;height:420px;overflow:hidden;z-index:0;pointer-events:none}
+  .backdrop div{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(38px) saturate(1.3);opacity:.42}
+  .backdrop::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,transparent 20%,var(--bg) 96%)}
+  .album-in{position:relative;z-index:1}
+  .ahead{display:grid;grid-template-columns:230px 1fr;gap:30px;padding-top:60px;margin-bottom:30px}
+  .acover{width:100%;aspect-ratio:1;border-radius:6px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.08);background:var(--hover)}
+  .acover img{width:100%;height:100%;object-fit:cover;display:block}
+  .ameta h1{font-size:38px;line-height:1.05;margin:10px 0 6px;letter-spacing:-.5px}
+  .ameta .by{font-size:16px;color:var(--body)}
+  .ameta .by .y{color:var(--muted);font-family:'IBM Plex Mono',monospace;font-size:13px}
+  .stamp{display:inline-block;transform:rotate(-4deg);border:1.5px solid var(--gold);color:var(--gold);font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;padding:3px 9px;border-radius:3px}
+  .stamp.wild{border-color:var(--red);color:var(--red)}
+  .yourlog{margin-top:18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:10px 0}
+  .yourlog .stars{font-size:22px}
+  .yourlog .heart-tog{font-size:22px}
+  .yourlog .when{font-size:12px;color:var(--muted)}
+  .moodline{font-size:11px;color:var(--faint);margin-top:10px;display:flex;flex-wrap:wrap;gap:4px 12px}
+  .acols{display:grid;grid-template-columns:1fr 300px;gap:30px}
+  .blk{margin-bottom:28px}
+  .blk p,.blk li,.blk td{font-size:14px;color:var(--body);line-height:1.7}
+  .blk ul{list-style:none}
+  .blk li{padding:5px 0;border-bottom:1px dashed var(--dash)}.blk li:last-child{border-bottom:none}
+  .blk li b{color:var(--text);font-weight:500}
+  .review{font-family:'Fraunces',serif;font-size:17px!important;line-height:1.6!important;color:var(--text)!important;white-space:pre-wrap}
+  .tag{display:inline-block;font-size:11px;color:var(--body);background:var(--hover);border-radius:3px;padding:3px 8px;margin:2px 4px 2px 0}
+  .tag.acc{color:var(--gold)}
+  .src{font-size:11px;color:var(--faint);margin-top:8px}.src a{color:var(--muted)}
+  .side .blk li{font-size:13px}
+  .credit dt{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--faint);margin-top:10px}
+  .credit dd{font-size:13px;color:var(--body)}
+  .tracks li{display:flex;align-items:center;gap:6px}
+  .tracks li .n{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--faint);width:20px}
+  .tracks li .ln{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--faint);margin-left:auto}
+  .tbtn{background:none;border:none;cursor:pointer;font-size:14px;color:var(--faint);padding:0 2px}
+  .tbtn.star.on{color:var(--gold)}.tbtn.like.on{color:var(--heart)}
+  .blk .note,.blk p.note{font-size:11px;color:var(--faint);line-height:1.5}
+  a.tag{text-decoration:none}
+  input[type=range]{accent-color:var(--gold)}
+  .analysis{white-space:pre-wrap;max-height:360px;overflow-y:auto;padding-right:6px}
+  .pn{display:flex;justify-content:space-between;gap:10px;margin-top:20px;border-top:1px solid var(--border);padding-top:14px}
+  .pn a{font-size:12px;color:var(--muted);text-decoration:none;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pn a:hover{color:var(--text)}
+
+  /* diary */
+  .month{margin-bottom:26px}
+  .month h3{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+  .drow{display:grid;grid-template-columns:46px 44px 1fr 56px 90px 22px 22px 50px;gap:12px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--dash);cursor:pointer;text-decoration:none;border-radius:4px}
+  .drow:hover{background:var(--hover)}
+  .drow .dd{font-family:'Fraunces',serif;font-size:24px;color:var(--muted);text-align:center}
+  .drow img,.drow .ph{width:44px;height:44px;border-radius:3px;object-fit:cover;display:block;background:var(--hover)}
+  .drow .tt{min-width:0}.drow .tt b{display:block;font-weight:500;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .drow .tt small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+  .drow .yr,.drow .dn{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--faint)}
+  .drow .ht{color:var(--heart)}.drow .rv{color:var(--faint);font-size:13px}
+  .dhead{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--faint);cursor:default}
+  .dhead:hover{background:none}
+
+  /* stats */
+  .big{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:30px}
+  .big div{border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+  .big b{display:block;font-family:'Fraunces',serif;font-size:32px;font-weight:600;line-height:1.1}
+  .big span{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--faint)}
+  .hist{display:flex;align-items:flex-end;gap:3px;height:90px;padding:0 4px}
+  .hist div{flex:1;background:var(--muted);opacity:.7;border-radius:2px 2px 0 0;min-height:2px;position:relative}
+  .hist div:hover{background:var(--gold);opacity:1}
+  .hist-x{display:flex;justify-content:space-between;font-size:11px;margin-top:4px}
+  .bars li{display:grid;grid-template-columns:120px 1fr 36px;gap:10px;align-items:center;border:none!important;padding:3px 0!important;font-size:13px!important}
+  .bars .bar{height:8px;background:var(--gold);border-radius:2px;opacity:.85}
+  .bars .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bars .num{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--faint);text-align:right}
+  .cols2{display:grid;grid-template-columns:1fr 1fr;gap:30px}
   table{border-collapse:collapse;width:100%}
-  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--dash)}
+  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--dash);font-size:13px}
   th{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--faint)}
-  .rating{color:var(--gold)}
-  @media(max-width:700px){body{flex-direction:column}aside{width:100%;border-right:none;border-bottom:1px solid var(--border)}.row,.row3{grid-template-columns:1fr}
-    .affect-grid{grid-template-columns:1fr!important}
-    .affect-grid > div:last-child{width:100%!important}}
+
+  /* settings */
+  .set{border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+  .set h3{font-size:13px;font-weight:600;margin-bottom:4px}
+  .set > .note{margin-bottom:12px}
+  .tog{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px dashed var(--dash)}
+  .tog:first-of-type{border-top:none}
+  .tog input{width:auto;margin-top:3px}
+  .tog b{font-size:13px;font-weight:500;display:block}
+  .tog span{font-size:12px;color:var(--faint)}
+
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(30px);background:var(--text);color:var(--bg);font-size:13px;padding:9px 16px;border-radius:6px;opacity:0;transition:all .2s;z-index:60;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  footer{border-top:1px solid var(--border);padding:18px 20px 30px;margin-top:10px;font-size:11px;color:var(--faint)}
+  footer a{color:var(--muted)}
+
+  @media(max-width:820px){
+    .acols{grid-template-columns:1fr}
+    .ahead{grid-template-columns:140px 1fr;gap:18px;padding-top:34px}
+    .ameta h1{font-size:26px}
+    .cols2{grid-template-columns:1fr}
+  }
+  @media(max-width:640px){
+    .wrap{padding:0 14px}
+    .hbar{gap:8px 10px;flex-wrap:wrap;height:auto;padding-top:10px}
+    .logo{flex:1}
+    nav{order:3;flex:1 0 100%;margin:0 -10px}
+    nav a{padding:10px}
+    .daychip{display:none}
+    .grid{grid-template-columns:repeat(3,1fr);gap:8px}
+    body.compact .grid{grid-template-columns:repeat(4,1fr)}
+    body.roomy .grid{grid-template-columns:repeat(2,1fr)}
+    .two,.three,.how{grid-template-columns:1fr}
+    .affect{grid-template-columns:1fr}
+    .ahead{grid-template-columns:1fr}
+    .acover{max-width:220px}
+    .drow{grid-template-columns:34px 40px 1fr 70px 18px;gap:8px}
+    .drow .yr,.drow .rv,.drow .dn{display:none}
+    .drow .dd{font-size:18px}
+    .drow img,.drow .ph{width:40px;height:40px}
+    .hero h1{font-size:26px}
+    .bars li{grid-template-columns:90px 1fr 30px}
+    .btn.add-lbl span{display:none}
+  }
 </style>
 </head>
 <body>
-  <aside>
-    <h2>Ritüel Logu</h2>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
-      <span class="day-badge" id="day-badge" style="margin-bottom:0"></span>
-      <span class="day-badge" id="streak-badge" style="margin-bottom:0;display:none"></span>
-    </div>
-    <p class="note" id="backup-warn" style="display:none;margin:0 0 10px;color:var(--red)"></p>
-    <input id="arc-search" placeholder="Ara: albüm, sanatçı, tür, etiket" style="margin-bottom:8px;font-size:12px;padding:6px 8px" oninput="render()" />
-    <div style="display:flex;gap:6px;margin-bottom:10px">
-      <select id="arc-sort" onchange="render()" style="font-size:11px;padding:4px 6px;flex:1">
-        <option value="day">Sırala: Gün</option>
-        <option value="rating">Sırala: Puan</option>
-        <option value="valence">Sırala: Valence</option>
-      </select>
-      <button class="mini" onclick="openRandom()">Rastgele</button>
-    </div>
-    <div id="archive-list" style="flex:1;overflow-y:auto"></div>
-    <div class="side-foot">
-      <button class="mini" onclick="exportLog()">Export</button>
-      <button class="mini" onclick="document.getElementById('import-file').click()">Import</button>
-      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importLog(event)" />
-    </div>
-  </aside>
-  <main>
-    <h1 class="display">Albumboxd</h1>
-    <p class="sub">veri + log katmanı · yorum katmanı Claude sohbetinde yaşar</p>
+<header>
+  <div class="wrap hbar">
+    <a class="logo" href="#/">Album<span>boxd</span></a>
+    <nav id="nav"></nav>
+    <span class="daychip" id="daychip"></span>
+    <button class="btn add-lbl" onclick="openLog()" id="btn-add">+ <span data-t="log"></span></button>
+  </div>
+</header>
 
-    <div class="tabs">
-      <button class="tab on" id="tab-debrief" onclick="switchTab('debrief')">Debrief</button>
-      <button class="tab" id="tab-retro" onclick="switchTab('retro')">Geriye Bak</button>
-      <button class="tab" id="tab-settings" onclick="switchTab('settings')">Ayarlar</button>
-    </div>
+<main class="wrap">
+  <div id="banners"></div>
+  <div id="err" class="err" style="display:none"></div>
+  <div id="view"></div>
+</main>
 
-    <div id="err" class="err" style="display:none"></div>
+<footer class="wrap" id="foot"></footer>
 
-    <!-- DEBRIEF TAB -->
-    <div id="pane-debrief">
-      <div class="form">
-        <div class="row">
-          <div><label>Albüm</label><input id="in-album" placeholder="The Stone Roses" /></div>
-          <div><label>Sanatçı</label><input id="in-artist" placeholder="The Stone Roses" /></div>
-        </div>
-        <div class="affect-grid" style="display:grid;grid-template-columns:1fr 1fr auto;gap:16px;align-items:start;margin-bottom:14px">
-          <div>
-            <label>Puan (0-5)</label><input id="in-rating" type="number" min="0" max="5" step="0.5" placeholder="3.5" />
-            <div style="margin-top:10px"><label>Valence <span class="mono" id="valence-val">5</span>/10</label>
-              <input id="in-valence" type="range" min="1" max="10" value="5" oninput="updateAffect()" style="width:100%" /></div>
-            <div style="margin-top:10px"><label>Arousal <span class="mono" id="arousal-val">5</span>/10</label>
-              <input id="in-arousal" type="range" min="1" max="10" value="5" oninput="updateAffect()" style="width:100%" /></div>
-          </div>
-          <div>
-            <label>Dinleme tarihi</label>
-            <input id="in-date" type="date" />
-            <p class="note" style="margin-top:8px">Boş bırakılırsa bugün. Dün dinleyip bugün logluyorsan geri al — streak ve tarih buna göre işler.</p>
-          </div>
-          <div style="border:1px solid var(--border);border-radius:8px;padding:10px;width:150px">
-            <svg id="affect-map" width="110" height="110" viewBox="0 0 110 110" style="display:block;margin:0 auto">
-              <line x1="55" y1="4" x2="55" y2="106" stroke="#3A342C" stroke-width="1"/>
-              <line x1="4" y1="55" x2="106" y2="55" stroke="#3A342C" stroke-width="1"/>
-              <text x="55" y="12" fill="#5A5348" font-size="7" text-anchor="middle">gergin</text>
-              <text x="55" y="103" fill="#5A5348" font-size="7" text-anchor="middle">durgun</text>
-              <text x="8" y="58" fill="#5A5348" font-size="7">kötü</text>
-              <text x="88" y="58" fill="#5A5348" font-size="7">iyi</text>
-              <circle id="affect-dot" cx="55" cy="55" r="4" fill="#C9A24B"/>
-            </svg>
-            <p class="note" id="affect-label" style="margin-top:6px;text-align:center;font-size:10px">Nötr bölge.</p>
-          </div>
-        </div>
-        <div class="row3">
-          <div><label>Üretkenlik (0-10, ops.)</label><input id="in-prod" type="number" min="0" max="10" placeholder="—" /></div>
-          <div><label>Anksiyete (0-10, ops.)</label><input id="in-anx" type="number" min="0" max="10" placeholder="—" /></div>
-          <div><label>Depresif hissiyat (0-10, ops.)</label><input id="in-dep" type="number" min="0" max="10" placeholder="—" /></div>
-        </div>
-        <div style="margin-bottom:12px">
-          <label>Niyetlilik (opsiyonel)</label>
-          <select id="in-intent">
-            <option value="">—</option>
-            <option value="secim">Kendi seçimim</option>
-            <option value="zincir">Zincir önerisi</option>
-            <option value="wildcard">Wildcard</option>
-          </select>
-        </div>
-        <div style="margin-bottom:12px"><label>Not / reaksiyon</label><textarea id="in-note" placeholder="Kisa reaksiyon, one cikan sarkilar, akilda kalan..."></textarea></div>
-        <button class="go" id="btn-go" onclick="logDay()">Günü Logla + Künye Çek</button>
-        <p class="note">Künye MusicBrainz'den, bağlam Wikipedia'dan otomatik gelir (~3-4 sn). Derin analiz sohbette — çıktıyı aşağıdaki alana yapıştır. Sağlık alanları opsiyonel; klinik ölçek değil, kaba iz.</p>
-      </div>
-      <div id="dossier"></div>
-    </div>
-
-    <!-- RETRO TAB -->
-    <div id="pane-retro" style="display:none"></div>
-
-    <!-- SETTINGS TAB -->
-    <div id="pane-settings" style="display:none">
-      <div class="card"><div class="card-head"><span class="l">Görünüm</span><span class="h">tercihler bu tarayıcıda saklanır</span></div>
-        <div class="row3" style="margin-bottom:0">
-          <div><label>Mod</label>
-            <select id="th-mode" onchange="saveTheme()">
-              <option value="dark">Koyu</option>
-              <option value="light">Açık</option>
-            </select>
-          </div>
-          <div><label>Vurgu rengi</label>
-            <select id="th-accent" onchange="saveTheme()">
-              <option value="#C9A24B">Altın (varsayılan)</option>
-              <option value="#7FA8A0">Deniz camı</option>
-              <option value="#B0784A">Bakır</option>
-              <option value="#8FA86B">Zeytin</option>
-              <option value="#A583B5">Leylak</option>
-              <option value="#C9704B">Kiremit</option>
-            </select>
-          </div>
-          <div><label>Yoğunluk</label>
-            <select id="th-density" onchange="saveTheme()">
-              <option value="normal">Normal</option>
-              <option value="compact">Sıkışık</option>
-            </select>
-          </div>
-        </div>
-        <div class="row3" style="margin-top:12px;margin-bottom:0">
-          <div><label>Wildcard aralığı (gün, ±2 sürpriz)</label><input id="th-wild" type="number" min="2" max="30" onchange="localStorage.setItem('wildN',this.value||'7');localStorage.removeItem('nextWild');render()" /></div>
-          <div><label>Başlangıç sekmesi</label>
-            <select id="th-start" onchange="localStorage.setItem('startTab',this.value)">
-              <option value="debrief">Debrief</option>
-              <option value="retro">Geriye Bak</option>
-            </select>
-          </div>
-          <div><label>Highlight sayısı (5-15)</label><input id="th-hl" type="number" min="5" max="15" onchange="localStorage.setItem('hlN',this.value||'8');render()" /></div>
-        </div>
-        <div class="row3" style="margin-top:12px;margin-bottom:0">
-          <div><label>Kapak boyutu</label>
-            <select id="th-cover" onchange="saveTheme()">
-              <option value="60">Küçük</option>
-              <option value="84">Orta</option>
-              <option value="120">Büyük</option>
-              <option value="hide">Gizle</option>
-            </select>
-          </div>
-          <div><label>Font ölçeği</label>
-            <select id="th-font" onchange="saveTheme()">
-              <option value="90">%90</option>
-              <option value="100">%100</option>
-              <option value="110">%110</option>
-            </select>
-          </div>
-          <div></div>
-        </div>
-      </div>
-      <div class="card"><div class="card-head"><span class="l">Wikipedia Bölümleri</span><span class="h">işareti kalkan bölüm highlight taramasına girmez</span></div>
-        <div id="wiki-secs" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px"></div>
-      </div>
-      <div class="card"><div class="card-head"><span class="l">Merak Filtresi</span><span class="h">kategorili — kök yazmak yeterli</span></div>
-        <div style="display:grid;gap:10px">
-          <div><label>Drama / trivia (×3)</label><textarea id="kw-drama" style="min-height:40px;font-size:11px"></textarea></div>
-          <div><label>Söz / anlam (×3)</label><textarea id="kw-lyric" style="min-height:40px;font-size:11px"></textarea></div>
-          <div><label>Prodüksiyon sırları (×2)</label><textarea id="kw-prod" style="min-height:40px;font-size:11px"></textarea></div>
-          <div><label>Soy hattı (×2)</label><textarea id="kw-lineage" style="min-height:40px;font-size:11px"></textarea></div>
-          <div><label>Genel (×1)</label><textarea id="kw-general" style="min-height:40px;font-size:11px"></textarea></div>
-          <div><label>Negatif — bu kelimeleri içeren cümleler asla gösterilmez</label><textarea id="kw-negative" style="min-height:40px;font-size:11px"></textarea></div>
-        </div>
-        <button class="go" style="margin-top:10px" onclick="saveKw2()">Kaydet</button>
-      </div>
-      <div class="card"><div class="card-head"><span class="l">Genius Proxy</span><span class="h">worker.js kurulumu README'de</span></div>
-        <div style="display:flex;gap:8px">
-          <input id="in-gproxy" placeholder="https://worker.mehmeteemreaksbl.workers.dev" />
-          <button class="go" onclick="saveGproxy()">Kaydet</button>
-        </div>
-      </div>
-    </div>
-  </main>
+<div class="modal-bg" id="modal-bg" onclick="if(event.target===this)closeLog()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-title" id="modal"></div>
+</div>
+<input type="file" id="import-file" accept=".json,application/json" style="display:none" onchange="importLog(event)" />
+<div class="toast" id="toast"></div>
 
 <script>
-const STORE = "album-rituel:v2";
-let S = { log: [], active: null };
-try { const raw = localStorage.getItem(STORE); if (raw) S = JSON.parse(raw); } catch(e){}
+"use strict";
+/* =========================================================
+   Albumboxd v2 — single file, no build, no server.
+   Data lives in this browser's localStorage. Export often.
+   ========================================================= */
 
-const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function save(){
-  try{ localStorage.setItem(STORE, JSON.stringify(S)); }
-  catch(e){
-    showErr("Depolama dolu — kayıt DİSKE YAZILAMADI. Hemen Export al, sonra eski kayıtlardan Genius/Wikipedia verisi tasiyanlari silmeyi dusun. (Detay: "+e.name+")");
-  }
-}
-function showErr(m){ $("err").textContent=m; $("err").style.display="block"; }
-function clearErr(){ $("err").style.display="none"; }
+// ---------- i18n ----------
+const T={
+ tr:{
+  log:"Logla", nav_albums:"Albümler", nav_diary:"Günlük", nav_stats:"İstatistik", nav_settings:"Ayarlar",
+  daychip:"Gün {n} · sırada {next}",
+  hero_title:"Dinlediğin her albümün günlüğü.",
+  hero_body:"Albumboxd, albümler için bir Letterboxd: dinle, puanla, birkaç satır yaz. Künye, kapak ve bağlam otomatik gelir. Hesap yok, sunucu yok; her şey bu tarayıcıda kalır.",
+  hero_log:"İlk albümünü logla", hero_demo:"Örnek veriyle dene", hero_import:"Yedekten yükle",
+  how1_t:"Logla", how1:"Albüm ve sanatçıyı yaz, yarım yıldızla puanla, istersen ♥ ve kısa bir not ekle.",
+  how2_t:"Künye gelsin", how2:"MusicBrainz'den prodüktör ve label, Cover Art Archive'dan kapak, Wikipedia'dan bağlam.",
+  how3_t:"Geriye bak", how3:"Günlük, puan dağılımı, türler, seriler. Veriyi JSON olarak dışa aktar.",
+  demo_banner:"Örnek verileri görüyorsun. Kendi günlüğünü başlatmak için temizle.", demo_clear:"Örnekleri temizle",
+  demo_on_log:"Önce örnek verileri temizlemek gerekiyor. Temizlensin mi?",
+  backup_warn:"Son yedekten bu yana 7+ gün geçti. Veri sadece bu tarayıcıda.", backup_now:"Şimdi yedekle",
+  migrated:"Albumboxd v2'ye geçildi. Eski verin taşındı, ayrıca güvenlik için bir kopyası saklandı.", ok:"Tamam",
+  search:"Ara: albüm, sanatçı, tür, etiket", sort_day:"Sırala: Gün", sort_date:"Sırala: Tarih", sort_rating:"Sırala: Puan", sort_year:"Sırala: Çıkış yılı", sort_valence:"Sırala: Valence",
+  random:"Rastgele", n_albums:"{n} albüm", no_match:"Aramayla eşleşen kayıt yok.",
+  m_title:"Albüm logla", m_sub:"Gün {n}", m_album:"Albüm", m_artist:"Sanatçı", m_date:"Dinleme tarihi",
+  m_rating:"Puan", m_like:"Beğendim", m_review:"Not / review", m_review_ph:"Ne hissettirdi, öne çıkan şarkılar, akılda kalan…",
+  m_mood:"Ruh hâli", m_valence:"Valence", m_arousal:"Arousal", m_prod:"Üretkenlik", m_anx:"Anksiyete", m_dep:"Depresif hissiyat", opt:"ops.",
+  m_intent:"Niyet", intent_none:"—", intent_secim:"Kendi seçimim", intent_zincir:"Zincir önerisi", intent_wildcard:"Wildcard",
+  m_note:"Künye, kapak ve bağlam otomatik çekilir (~3–4 sn).", m_go:"Logla", m_going:"Çekiliyor…", cancel:"Vazgeç", clear:"temizle",
+  aff_hi_pos:"Heyecanlı / coşkulu", aff_lo_pos:"Sakin / huzurlu", aff_hi_neg:"Gergin / tedirgin", aff_lo_neg:"Bitkin / düşük enerji",
+  aff_tense:"gergin", aff_calm:"durgun", aff_bad:"kötü", aff_good:"iyi",
+  err_mb:"Künye çekilemedi ({m}). Kayıt künyesiz loglandı; albüm sayfasından tekrar deneyebilirsin.",
+  err_log:"Loglanamadı: {m}", err_storage:"Depolama dolu, kayıt diske yazılamadı. Hemen yedek al. ({m})",
+  err_import:"İçe aktarma başarısız: geçersiz dosya.", imported:"{n} kayıt içe aktarıldı.",
+  day:"Gün", wildcard:"wildcard", listened:"{d} tarihinde dinlendi",
+  your_review:"Notun", no_review:"Henüz not yok.", edit:"Düzenle", save:"Kaydet", delete:"Sil",
+  del_confirm:"Bu kaydı silmek istediğine emin misin? Geri alınamaz. (Diğer günlerin numarası değişmez.)",
+  credits:"Künye", first_release:"İlk yayın", label:"Label", producer:"Prodüktör", engineers:"Mühendislik / mix", genres:"Türler",
+  src_mb:"Kaynak: MusicBrainz", refetch:"Künyeyi tekrar çek", refetching:"Çekiliyor…",
+  tracklist:"Tracklist", tr_hint:"★ favori · ♥ beğeni",
+  context:"Bağlam", highlights:"Öne çıkanlar", hl_note:"Merak filtresi kelimeyle çalışır, anlamla değil; kaçanlar için makaleye bak.",
+  chain_mat:"Aynı label'dan", chain_note:"Aynı label, aynı dönem. Zincirleme dinleme için ham madde.",
+  genius:"Genius açıklamaları", genius_btn:"Açıklamaları çek", genius_none:"Bu şarkı için yeterince uzun açıklama yok.", genius_nomatch:"Genius'ta eşleşme bulunamadı.",
+  genius_noproxy:"Genius için kendi proxy'ni kurman gerekiyor (README > Genius). Kurduktan sonra adresi Ayarlar'a gir.",
+  genius_err:"Genius çekilemedi: {m}", tags:"Etiketler", tags_ph:"yağmurlu gün, kulaklık, yol…",
+  analysis:"Uzun not / analiz", analysis_ph:"Daha uzun bir yazı, başka bir yerde yazdığın analiz…",
+  prev:"← önceki", next:"sonraki →", not_found:"Bu kayıt bulunamadı.", back:"Albümlere dön",
+  diary_empty:"Günlük boş. İlk albümü logla.", d_day:"Gün", d_album:"Albüm", d_year:"Yıl", d_rating:"Puan",
+  st_total:"albüm", st_year:"bu yıl", st_streak:"güncel seri", st_longest:"en uzun seri", st_avg:"ort. puan", st_liked:"beğeni",
+  st_dist:"Puan dağılımı", st_genres:"En çok türler", st_artists:"En çok sanatçılar", st_decades:"On yıllar", st_months:"Aylara göre ({y})",
+  st_picks:"Seçilmiş şarkılar", st_chain:"Zincir görünümü", st_link_none:"veri bağlantısı yok",
+  st_corr:"Ruh hâli ↔ puan", st_corr_note:"n<10 iken r çok gürültülü. Önce veri biriktir.", st_insuff:"yetersiz veri",
+  r_weak:"zayıf/yok", r_mid:"orta", r_strong:"güçlü", st_genre_mood:"Tür ↔ ruh hâli", st_intent:"Niyet ↔ puan",
+  st_empty:"İstatistik için en az bir kayıt lazım.", days:"gün",
+  set_lang:"Dil", set_look:"Görünüm", set_mode:"Mod", dark:"Koyu", light:"Açık", set_accent:"Vurgu rengi", set_grid:"Izgara",
+  grid_s:"Sıkı", grid_m:"Normal", grid_l:"Geniş", set_font:"Yazı ölçeği",
+  set_modules:"Modüller", set_modules_note:"Kapalı modüllerin verileri silinmez, sadece gizlenir.",
+  mod_mood:"Ruh hâli takibi", mod_mood_d:"Valence/arousal, üretkenlik, anksiyete, depresif hissiyat alanları ve korelasyonlar.",
+  mod_ritual:"Ritüel", mod_ritual_d:"Günlük albüm ritüeli: gün sayacı, wildcard günleri, niyet alanı, zincir görünümü.",
+  mod_backup:"Otomatik yedek", mod_backup_d:"Her 7 kayıtta bir JSON yedeği indirir.",
+  set_wild:"Wildcard aralığı (gün, ±2 sürpriz)", set_hl:"Öne çıkan sayısı (5–15)",
+  set_wiki:"Wikipedia bölümleri", set_wiki_note:"İşareti kalkan bölüm taramaya girmez.",
+  set_kw:"Merak filtresi", set_kw_note:"Virgülle ayır; kök yazmak yeterli. Negatif listedeki kelimeyi içeren cümle hiç gösterilmez.",
+  kw_drama:"Drama / trivia (×3)", kw_lyric:"Söz / anlam (×3)", kw_prod:"Prodüksiyon (×2)", kw_lineage:"Soy hattı (×2)", kw_general:"Genel (×1)", kw_negative:"Negatif",
+  set_genius:"Genius proxy", set_genius_note:"Opsiyonel. Kendi Cloudflare Worker adresin (kurulum README'de).",
+  set_data:"Veri", set_data_note:"Her şey bu tarayıcının localStorage'ında. Tarayıcı verisini silersen günlük de gider.",
+  export:"Dışa aktar (JSON)", import:"İçe aktar", wipe:"Her şeyi sil", wipe_confirm:"Tüm kayıtlar silinecek. Önce yedek aldın mı? Bu işlem geri alınamaz.",
+  wiped:"Tüm veri silindi.", saved:"Kaydedildi.", foot:"Veri yalnızca bu tarayıcıda · {src}"
+ },
+ en:{
+  log:"Log", nav_albums:"Albums", nav_diary:"Diary", nav_stats:"Stats", nav_settings:"Settings",
+  daychip:"Day {n} · next {next}",
+  hero_title:"A diary for every album you listen to.",
+  hero_body:"Albumboxd is Letterboxd for albums: listen, rate, write a few lines. Credits, cover art and context are fetched for you. No account, no server; everything stays in this browser.",
+  hero_log:"Log your first album", hero_demo:"Try with sample data", hero_import:"Restore a backup",
+  how1_t:"Log", how1:"Type the album and artist, rate in half stars, add a ♥ and a short note if you like.",
+  how2_t:"Get the credits", how2:"Producers and labels from MusicBrainz, covers from Cover Art Archive, context from Wikipedia.",
+  how3_t:"Look back", how3:"Diary, rating spread, genres, streaks. Export everything as JSON.",
+  demo_banner:"You're looking at sample data. Clear it to start your own diary.", demo_clear:"Clear samples",
+  demo_on_log:"The sample data needs to be cleared first. Clear it now?",
+  backup_warn:"It's been 7+ days since your last backup. Your data lives only in this browser.", backup_now:"Back up now",
+  migrated:"Upgraded to Albumboxd v2. Your data was migrated and a safety copy was kept.", ok:"OK",
+  search:"Search: album, artist, genre, tag", sort_day:"Sort: Day", sort_date:"Sort: Date", sort_rating:"Sort: Rating", sort_year:"Sort: Release year", sort_valence:"Sort: Valence",
+  random:"Random", n_albums:"{n} albums", no_match:"No entries match your search.",
+  m_title:"Log an album", m_sub:"Day {n}", m_album:"Album", m_artist:"Artist", m_date:"Listened on",
+  m_rating:"Rating", m_like:"Like", m_review:"Note / review", m_review_ph:"How it felt, standout tracks, what stuck…",
+  m_mood:"Mood", m_valence:"Valence", m_arousal:"Arousal", m_prod:"Productivity", m_anx:"Anxiety", m_dep:"Low mood", opt:"opt.",
+  m_intent:"Intent", intent_none:"—", intent_secim:"My own pick", intent_zincir:"Chain pick", intent_wildcard:"Wildcard",
+  m_note:"Credits, cover and context are fetched automatically (~3–4 s).", m_go:"Log it", m_going:"Fetching…", cancel:"Cancel", clear:"clear",
+  aff_hi_pos:"Excited / elated", aff_lo_pos:"Calm / content", aff_hi_neg:"Tense / uneasy", aff_lo_neg:"Drained / low energy",
+  aff_tense:"tense", aff_calm:"calm", aff_bad:"bad", aff_good:"good",
+  err_mb:"Couldn't fetch credits ({m}). Logged without them; you can retry from the album page.",
+  err_log:"Couldn't log: {m}", err_storage:"Storage is full, the entry could not be saved. Export a backup now. ({m})",
+  err_import:"Import failed: invalid file.", imported:"Imported {n} entries.",
+  day:"Day", wildcard:"wildcard", listened:"Listened on {d}",
+  your_review:"Your note", no_review:"No note yet.", edit:"Edit", save:"Save", delete:"Delete",
+  del_confirm:"Delete this entry? This can't be undone. (Other days keep their numbers.)",
+  credits:"Credits", first_release:"First release", label:"Label", producer:"Producer", engineers:"Engineering / mix", genres:"Genres",
+  src_mb:"Source: MusicBrainz", refetch:"Fetch credits again", refetching:"Fetching…",
+  tracklist:"Tracklist", tr_hint:"★ favourite · ♥ liked",
+  context:"Context", highlights:"Highlights", hl_note:"The curiosity filter matches words, not meaning; see the article for the rest.",
+  chain_mat:"Same label", chain_note:"Same label, same era. Raw material for chain listening.",
+  genius:"Genius annotations", genius_btn:"Fetch annotations", genius_none:"No annotation long enough for this song.", genius_nomatch:"No match on Genius.",
+  genius_noproxy:"Genius needs your own proxy (README > Genius). Once it's set up, enter its address in Settings.",
+  genius_err:"Couldn't fetch Genius: {m}", tags:"Tags", tags_ph:"rainy day, headphones, commute…",
+  analysis:"Long note / analysis", analysis_ph:"A longer piece, an analysis you wrote elsewhere…",
+  prev:"← previous", next:"next →", not_found:"Entry not found.", back:"Back to albums",
+  diary_empty:"Your diary is empty. Log your first album.", d_day:"Day", d_album:"Album", d_year:"Year", d_rating:"Rating",
+  st_total:"albums", st_year:"this year", st_streak:"current streak", st_longest:"longest streak", st_avg:"avg. rating", st_liked:"likes",
+  st_dist:"Ratings", st_genres:"Top genres", st_artists:"Top artists", st_decades:"Decades", st_months:"By month ({y})",
+  st_picks:"Picked tracks", st_chain:"Chain view", st_link_none:"no data link",
+  st_corr:"Mood ↔ rating", st_corr_note:"With n<10, r is very noisy. Collect more data first.", st_insuff:"not enough data",
+  r_weak:"weak/none", r_mid:"moderate", r_strong:"strong", st_genre_mood:"Genre ↔ mood", st_intent:"Intent ↔ rating",
+  st_empty:"Stats need at least one entry.", days:"days",
+  set_lang:"Language", set_look:"Appearance", set_mode:"Mode", dark:"Dark", light:"Light", set_accent:"Accent", set_grid:"Grid",
+  grid_s:"Tight", grid_m:"Normal", grid_l:"Roomy", set_font:"Text size",
+  set_modules:"Modules", set_modules_note:"Turning a module off hides its data; nothing is deleted.",
+  mod_mood:"Mood tracking", mod_mood_d:"Valence/arousal, productivity, anxiety and low-mood fields plus correlations.",
+  mod_ritual:"Ritual", mod_ritual_d:"The daily album ritual: day counter, wildcard days, intent field, chain view.",
+  mod_backup:"Auto backup", mod_backup_d:"Downloads a JSON backup every 7 entries.",
+  set_wild:"Wildcard interval (days, ±2 surprise)", set_hl:"Number of highlights (5–15)",
+  set_wiki:"Wikipedia sections", set_wiki_note:"Unchecked sections are skipped.",
+  set_kw:"Curiosity filter", set_kw_note:"Comma separated; word stems are enough. Sentences containing a negative word are never shown.",
+  kw_drama:"Drama / trivia (×3)", kw_lyric:"Lyrics / meaning (×3)", kw_prod:"Production (×2)", kw_lineage:"Lineage (×2)", kw_general:"General (×1)", kw_negative:"Negative",
+  set_genius:"Genius proxy", set_genius_note:"Optional. Your own Cloudflare Worker URL (setup in the README).",
+  set_data:"Data", set_data_note:"Everything lives in this browser's localStorage. Clearing browser data clears your diary.",
+  export:"Export (JSON)", import:"Import", wipe:"Delete everything", wipe_confirm:"All entries will be deleted. Did you export a backup? This can't be undone.",
+  wiped:"All data deleted.", saved:"Saved.", foot:"Data stays in this browser · {src}"
+ }
+};
+const MONTHS={tr:["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"],
+              en:["January","February","March","April","May","June","July","August","September","October","November","December"]};
+
+// ---------- utils ----------
+const $=(id)=>document.getElementById(id);
+const esc=(s)=>String(s??"").replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);};
+const num=(v)=>{const n=parseFloat(v);return isNaN(n)?null:n;};
+function lsGet(k,def){ try{ const v=localStorage.getItem(k); return v==null?def:v; }catch(e){ return def; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); return true; }catch(e){ return false; } }
+function lsJSON(k,def){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):def; }catch(e){ return def; } }
 
-// ---------- MusicBrainz + Wikipedia ----------
+// ---------- prefs ----------
+const PREFS_KEY="abx-prefs";
+let P=lsJSON(PREFS_KEY,null);
+function defaultLang(){ return /^tr\b/i.test(navigator.language||"")?"tr":"en"; }
+function savePrefs(){ lsSet(PREFS_KEY,JSON.stringify(P)); }
+function t(k,vars){
+  const lang=(P&&P.lang)||"tr";
+  let s=(T[lang]&&T[lang][k])??T.tr[k]??k;
+  if(vars)for(const v in vars)s=s.split("{"+v+"}").join(vars[v]);
+  return s;
+}
+
+// ---------- store + migration ----------
+const STORE="album-rituel:v2";   // key kept for backward compatibility
+const SCHEMA=3;
+let S={schema:SCHEMA,log:[],demo:false};
+let justMigrated=false;
+
+function normalize(o){
+  if(!o||typeof o!=="object"||!Array.isArray(o.log))throw new Error("bad shape");
+  let maxDay=0;
+  o.log.forEach((e,i)=>{
+    if(!e||typeof e!=="object")throw new Error("bad entry");
+    if(!e.id)e.id=uid();
+    if(e.day==null||isNaN(parseInt(e.day,10)))e.day=i+1;
+    e.day=parseInt(e.day,10);
+    if(e.liked==null)e.liked=false;
+    if(e.rating!=null&&e.rating!=="")e.rating=String(e.rating);
+    if(!e.date)e.date=today();
+    maxDay=Math.max(maxDay,e.day);
+  });
+  delete o.active;
+  o.schema=SCHEMA;
+  if(o.demo==null)o.demo=false;
+  return o;
+}
+function loadStore(){
+  const raw=lsGet(STORE,null);
+  if(!raw){
+    if(!P)P={lang:defaultLang(),mood:false,ritual:false,autoBackup:false,mode:"dark",accent:"#C9A24B",grid:"m",font:"100"};
+    return;
+  }
+  let o;
+  try{ o=JSON.parse(raw); }catch(e){ showErr("Stored data could not be read. Nothing was changed."); S={schema:SCHEMA,log:[],demo:false,_broken:true}; return; }
+  const old=!o.schema||o.schema<SCHEMA;
+  if(old){
+    // keep an untouched copy of the pre-v2 data before changing anything
+    if(!lsGet("album-rituel:pre-v3-backup",null))lsSet("album-rituel:pre-v3-backup",raw);
+    justMigrated=true;
+  }
+  try{ S=normalize(o); }catch(e){ showErr("Stored data has an unexpected shape. Nothing was changed."); S={schema:SCHEMA,log:[],demo:false,_broken:true}; return; }
+  if(!P){
+    // an existing (pre-v2) diary: keep every feature it used to have
+    const th=lsJSON("theme",{});
+    P={lang:"tr",mood:true,ritual:true,autoBackup:true,mode:th.mode||"dark",accent:th.accent||"#C9A24B",
+       grid:th.density==="compact"?"s":"m",font:th.font||"100"};
+  }
+  if(old)save();
+}
+function save(){
+  if(S._broken)return false;
+  try{ localStorage.setItem(STORE,JSON.stringify(S)); return true; }
+  catch(e){ showErr(t("err_storage",{m:e.name})); return false; }
+}
+loadStore();
+savePrefs();
+
+// ---------- errors / toast ----------
+function showErr(m){ const el=$("err"); if(!el){console.error(m);return;} el.textContent=m; el.style.display="block"; window.scrollTo({top:0}); }
+function clearErr(){ const el=$("err"); if(el)el.style.display="none"; }
+let toastTimer;
+function toast(m){ const el=$("toast"); el.textContent=m; el.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove("show"),2200); }
+
+// ---------- theme ----------
+function applyTheme(){
+  document.documentElement.lang=P.lang;
+  document.body.classList.toggle("light",P.mode==="light");
+  document.body.classList.toggle("compact",P.grid==="s");
+  document.body.classList.toggle("roomy",P.grid==="l");
+  document.body.style.zoom=(parseInt(P.font||"100",10)/100);
+  const root=document.documentElement.style, accent=P.accent||"#C9A24B";
+  root.setProperty("--gold",accent);
+  const n=parseInt(accent.replace("#",""),16), l=(c)=>Math.min(255,c+22);
+  root.setProperty("--gold-h",`rgb(${l(n>>16&255)},${l(n>>8&255)},${l(n&255)})`);
+}
+
+// ---------- domain helpers ----------
+const sortedByDay=()=>S.log.slice().sort((a,b)=>a.day-b.day);
+const maxDay=()=>S.log.reduce((m,e)=>Math.max(m,e.day||0),0);
+const findEntry=(id)=>S.log.find(e=>e.id===id);
+const coverUrl=(e,size)=>e&&e.mb&&e.mb.id?`https://coverartarchive.org/release-group/${e.mb.id}/front-${size||250}`:null;
+const yearOf=(e)=>(e.mb&&e.mb.firstDate||e.year||"").toString().slice(0,4);
+const pname=(p)=>p&&(p.name||p);
+function starsText(r){
+  const v=num(r); if(v==null)return "";
+  const full=Math.floor(v), half=v-full>=0.5;
+  return "★".repeat(full)+(half?"½":"");
+}
+function hue(s){ let h=0; for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0; return h%360; }
+function fallbackArt(e){
+  const h=hue(e.album+e.artist);
+  return `<div class="fallback" style="background:linear-gradient(145deg,hsl(${h},38%,30%),hsl(${(h+50)%360},45%,14%))"><b>${esc(e.album)}</b><small>${esc(e.artist)}</small></div>`;
+}
+function artHTML(e,size,cls){
+  const u=coverUrl(e,size);
+  if(!u)return fallbackArt(e);
+  return `<img ${cls?`class="${cls}"`:""} src="${u}" loading="lazy" alt="${esc(e.album)} — ${esc(e.artist)}" onerror="this.outerHTML=window.__fb(this)" data-id="${esc(e.id)}" />`;
+}
+window.__fb=(img)=>{ const e=findEntry(img.dataset.id); return e?fallbackArt(e):""; };
+function streaks(){
+  const dates=[...new Set(S.log.map(e=>e.date).filter(Boolean))].sort();
+  if(!dates.length)return {current:0,longest:0};
+  let longest=1,run=1;
+  for(let k=1;k<dates.length;k++){
+    const gap=(new Date(dates[k])-new Date(dates[k-1]))/86400000;
+    run=gap===1?run+1:1; longest=Math.max(longest,run);
+  }
+  let current=1;
+  for(let k=dates.length-1;k>0;k--){
+    if((new Date(dates[k])-new Date(dates[k-1]))/86400000===1)current++; else break;
+  }
+  const lastGap=(new Date(today())-new Date(dates[dates.length-1]))/86400000;
+  if(lastGap>1)current=0;
+  return {current,longest};
+}
+
+// ---------- MusicBrainz + Wikipedia (unchanged logic from v1) ----------
 const MB="https://musicbrainz.org/ws/2";
 async function mbJson(u,retried){
   const r=await fetch(u,{headers:{Accept:"application/json"}});
   if(r.status===429||r.status===503){
-    if(!retried){ await sleep(2200); return mbJson(u,true); } // tek retry, daha uzun bekleme
-    throw new Error("MusicBrainz rate limit ("+r.status+") — biraz bekleyip tekrar dene");
+    if(!retried){ await sleep(2200); return mbJson(u,true); }
+    throw new Error("MusicBrainz rate limit ("+r.status+")");
   }
   if(!r.ok)throw new Error("MusicBrainz "+r.status);
   return r.json();
 }
-
 async function fetchMB(album,artist){
   const q=encodeURIComponent(`releasegroup:"${album}" AND artist:"${artist}"`);
   const s=await mbJson(`${MB}/release-group/?query=${q}&fmt=json&limit=5`);
-  const rg=(s["release-groups"]||[])[0]; if(!rg) return null;
+  const rg=(s["release-groups"]||[])[0]; if(!rg)return null;
   await sleep(1100);
   const d=await mbJson(`${MB}/release-group/${rg.id}?inc=artist-credits+releases+genres&fmt=json`);
   const rels=(d.releases||[]).slice().sort((a,b)=>(a.date||"9999").localeCompare(b.date||"9999"));
@@ -298,9 +568,9 @@ async function fetchMB(album,artist){
     const rel=await mbJson(`${MB}/release/${first.id}?inc=labels+recordings+recording-level-rels+artist-rels&fmt=json`);
     (rel["label-info"]||[]).forEach(l=>{ if(l.label){ labels.push(l.label.name); labelIds.push(l.label.id); } });
     const seen=new Set();
-    (rel.media||[]).forEach(m=>(m.tracks||[]).forEach(t=>{
-      tracks.push({title:t.title,length:t.length||((t.recording||{}).length)||null,liked:false});
-      ((t.recording&&t.recording.relations)||[]).forEach(r=>{
+    (rel.media||[]).forEach(m=>(m.tracks||[]).forEach(tr=>{
+      tracks.push({title:tr.title,length:tr.length||((tr.recording||{}).length)||null,liked:false});
+      ((tr.recording&&tr.recording.relations)||[]).forEach(r=>{
         const n=r.artist&&r.artist.name; if(!n||seen.has(r.type+n))return; seen.add(r.type+n);
         if(/producer/i.test(r.type))producers.push({name:n,id:r.artist.id});
         else if(/engineer|mix|master/i.test(r.type))engineers.push(n);
@@ -308,24 +578,27 @@ async function fetchMB(album,artist){
     }));
   }
   return {
-    id:rg.id, title:d.title,
-    artist:(d["artist-credit"]||[]).map(a=>a.name).join(""),
+    id:rg.id,title:d.title,artist:(d["artist-credit"]||[]).map(a=>a.name+(a.joinphrase||"")).join(""),
     firstDate:d["first-release-date"]||(first&&first.date)||"",
     genres:(d.genres||[]).sort((a,b)=>b.count-a.count).slice(0,6).map(g=>g.name),
-    labels:[...new Set(labels)], labelIds:[...new Set(labelIds)],
-    producers:producers.slice(0,8),
-    tracks,
-    engineers:[...new Set(engineers)].slice(0,6),
-    url:`https://musicbrainz.org/release-group/${rg.id}`
+    labels:[...new Set(labels)],labelIds:[...new Set(labelIds)],producers:producers.slice(0,8),tracks,
+    engineers:[...new Set(engineers)].slice(0,6),url:`https://musicbrainz.org/release-group/${rg.id}`
   };
 }
-
+async function fetchCoverOnly(album,artist){
+  const q=encodeURIComponent(`releasegroup:"${album}" AND artist:"${artist}"`);
+  const s=await mbJson(`${MB}/release-group/?query=${q}&fmt=json&limit=1`);
+  const rg=(s["release-groups"]||[])[0]; if(!rg)return null;
+  return {id:rg.id,title:rg.title,artist:(rg["artist-credit"]||[]).map(a=>a.name+(a.joinphrase||"")).join(""),
+    firstDate:rg["first-release-date"]||"",genres:[],labels:[],labelIds:[],producers:[],engineers:[],tracks:[],
+    url:`https://musicbrainz.org/release-group/${rg.id}`,lite:true};
+}
 async function fetchWiki(album,artist){
   const sq=encodeURIComponent(`${album} ${artist} album`);
   const s=await(await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${sq}&format=json&origin=*&srlimit=3`)).json();
   const hit=((s.query||{}).search||[])[0]; if(!hit)return null;
-  const t=hit.title;
-  const ex=await(await fetch(`https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&titles=${encodeURIComponent(t)}&format=json&origin=*`)).json();
+  const ti=hit.title;
+  const ex=await(await fetch(`https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&titles=${encodeURIComponent(ti)}&format=json&origin=*`)).json();
   const pages=ex.query&&ex.query.pages; const page=pages&&pages[Object.keys(pages)[0]];
   const full=(page&&page.extract)||"";
   const intro=full.split(/\n==[^=]/)[0].trim();
@@ -337,91 +610,45 @@ async function fetchWiki(album,artist){
     if(wanted.some(w=>name.toLowerCase().startsWith(w.toLowerCase())))
       sections[name]=m[2].replace(/\n===[^\n]+===\n/g,"\n").trim().slice(0,2400);
   }
-  return { title:t, extract:intro, sections, url:`https://en.wikipedia.org/wiki/${encodeURIComponent(t.replace(/ /g,"_"))}` };
+  return {title:ti,extract:intro,sections,url:`https://en.wikipedia.org/wiki/${encodeURIComponent(ti.replace(/ /g,"_"))}`};
 }
-
-async function fetchLabelMates(labelId, excludeRgId){
+async function fetchLabelMates(labelId,excludeRgId){
   try{
     const d=await mbJson(`${MB}/release-group?label=${labelId}&fmt=json&limit=100&type=album`);
-    return (d["release-groups"]||[])
-      .filter(rg=>rg.id!==excludeRgId && rg["primary-type"]==="Album")
-      .map(rg=>({title:rg.title, artist:(rg["artist-credit"]||[]).map(a=>a.name).join(""), date:rg["first-release-date"]||""}))
+    return (d["release-groups"]||[]).filter(rg=>rg.id!==excludeRgId&&rg["primary-type"]==="Album")
+      .map(rg=>({title:rg.title,artist:(rg["artist-credit"]||[]).map(a=>a.name).join(""),date:rg["first-release-date"]||""}))
       .sort((a,b)=>(a.date||"9999").localeCompare(b.date||"9999"));
   }catch(e){ return []; }
 }
 
-const pname=(p)=>p&&(p.name||p); // backward compat: old entries store strings
-
-function gproxy(){ return (localStorage.getItem("genius-proxy")||"https://worker.mehmeteemreaksbl.workers.dev").replace(/\/$/,""); }
-function saveGproxy(){ localStorage.setItem("genius-proxy",$("in-gproxy").value.trim()); render(); }
-async function genGenius(i){
-  const e=S.log[i]; if(!e)return;
-  const base=gproxy();
-  if(!base){ showErr("Genius proxy URL'i girilmemiş — Ayarlar'dan Worker adresini gir."); return; }
-  const allTracks=((e.mb||{}).tracks)||[];
-  if(!allTracks.length){ showErr("Tracklist yok — önce albümü (yeniden) logla."); return; }
+// ---------- Genius (via the user's own proxy) ----------
+function gproxy(){ return (lsGet("genius-proxy","")||"").trim().replace(/\/$/,""); }
+async function genGenius(id){
+  const e=findEntry(id); if(!e)return;
+  const base=gproxy(); if(!base){ showErr(t("genius_noproxy")); return; }
+  const allTracks=((e.mb||{}).tracks)||[]; if(!allTracks.length){ showErr(t("genius_nomatch")); return; }
   clearErr();
-  const btn=$("btn-genius"); if(btn){btn.disabled=true;btn.textContent="Çekiliyor...";}
+  const btn=$("btn-genius"); if(btn){btn.disabled=true;btn.textContent=t("m_going");}
   try{
-    // kalpli sarkilar oncelikli, yoksa ilk sarkilar; en fazla 3 sarki
-    const ordered=[...allTracks.filter(t=>t.liked),...allTracks.filter(t=>!t.liked)].slice(0,3);
+    const ordered=[...allTracks.filter(x=>x.liked||x.star),...allTracks.filter(x=>!x.liked&&!x.star)].slice(0,3);
     const norm=(s)=>String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
-    const artistN=norm(e.artist);
-    const out=[];
-    for(const t of ordered){
-      const sr=await(await fetch(`${base}/search?q=${encodeURIComponent(e.artist+" "+t.title)}`)).json();
-      const hit=(((sr.response||{}).hits)||[]).map(h=>h.result).find(r=>{
-        const pa=norm((r.primary_artist||{}).name);
-        return pa&&(pa.includes(artistN)||artistN.includes(pa));
-      });
-      if(!hit){ out.push({song:t.title,url:null,annotations:[]}); await sleep(400); continue; }
+    const artistN=norm(e.artist); const out=[];
+    for(const tr of ordered){
+      const sr=await(await fetch(`${base}/search?q=${encodeURIComponent(e.artist+" "+tr.title)}`)).json();
+      const hit=(((sr.response||{}).hits)||[]).map(h=>h.result).find(r=>{ const pa=norm((r.primary_artist||{}).name); return pa&&(pa.includes(artistN)||artistN.includes(pa)); });
+      if(!hit){ out.push({song:tr.title,url:null,annotations:[]}); await sleep(400); continue; }
       const rr=await(await fetch(`${base}/referents?song_id=${hit.id}`)).json();
       const anns=(((rr.response||{}).referents)||[])
-        .map(ref=>{
-          const list=(ref.annotations||[]).slice().sort((a,b)=>(b.votes_total||0)-(a.votes_total||0));
-          return list[0]||{};
-        })
+        .map(ref=>(ref.annotations||[]).slice().sort((a,b)=>(b.votes_total||0)-(a.votes_total||0))[0]||{})
         .map(a=>({text:(a.body&&a.body.plain)||"",votes:a.votes_total||0}))
-        .filter(a=>a.text.length>80)
-        .sort((a,b)=>b.votes-a.votes)
-        .slice(0,3)
-        .map(a=>a.text.slice(0,500));
-      out.push({song:hit.title,url:hit.url,annotations:anns});
-      await sleep(400);
+        .filter(a=>a.text.length>80).sort((a,b)=>b.votes-a.votes).slice(0,3).map(a=>a.text.slice(0,500));
+      out.push({song:hit.title,url:hit.url,annotations:anns}); await sleep(400);
     }
     e.genius=out; save(); render();
-  }catch(err){ showErr("Genius çekilemedi: "+err.message+" (Worker çalışıyor mu / token doğru mu?)"); }
+  }catch(err){ showErr(t("genius_err",{m:err.message})); if(btn){btn.disabled=false;btn.textContent=t("genius_btn");} }
 }
 
-// ---------- Likes / Stars ----------
-function toggleLike(i,ti){
-  const t=(((S.log[i]||{}).mb||{}).tracks||[])[ti];
-  if(!t)return; t.liked=!t.liked; save(); render();
-}
-function toggleStar(i,ti){
-  const t=(((S.log[i]||{}).mb||{}).tracks||[])[ti];
-  if(!t)return; t.star=!t.star; save(); render();
-}
-function wildInterval(){ return Math.max(2,parseInt(localStorage.getItem("wildN")||"7",10)||7); }
-function rollNextWild(fromDay){
-  const n=wildInterval();
-  const jitter=Math.floor(Math.random()*5)-2; // -2..+2
-  const nw=Math.max(fromDay+2,fromDay+n+jitter);
-  localStorage.setItem("nextWild",String(nw));
-  return nw;
-}
-function nextWildDay(){
-  let v=parseInt(localStorage.getItem("nextWild")||"0",10);
-  if(!v)v=rollNextWild(S.log.length?S.log[S.log.length-1].day:0);
-  return v;
-}
-function openRandom(){ if(!S.log.length)return; S.active=Math.floor(Math.random()*S.log.length); render(); }
-const openTracks=new Set();
-function toggleTracks(i){ if(openTracks.has(i))openTracks.delete(i); else openTracks.add(i); render(); }
-function hlCount(){ const v=parseInt(localStorage.getItem("hlN")||"8",10); return Math.min(15,Math.max(5,v||8)); }
-const fmtLen=(ms)=>ms?`${Math.floor(ms/60000)}:${String(Math.floor((ms%60000)/1000)).padStart(2,"0")}`:"";
-
-// ---------- Wiki highlights: kategorili + agirlikli + negatif liste ----------
+// ---------- highlights (unchanged logic from v1) ----------
 const KW_DEFAULTS={
   drama:"feud,fought,fight,refus,fired,quit,lawsuit,sued,banned,arrest,drug,overdose,accident,walked out,destroy,smash,threaten,argument,tension,breakdown",
   lyric:"lyric,theme,refers to,reference to,about the,inspired by,wrote about,written about,metaphor,narrat,addresses,deals with,meaning",
@@ -430,402 +657,608 @@ const KW_DEFAULTS={
   general:"famously,reportedly,allegedly,rumor,rumour,secret,never,legend"
 };
 const KW_WEIGHTS={drama:3,lyric:3,prod:2,lineage:2,general:1};
-const KW_LABELS={drama:"drama",lyric:"soz/anlam",prod:"produksiyon",lineage:"soy hatti",general:"genel"};
 const NEG_DEFAULT="peaked at,certified,billboard,albums chart,singles chart,copies sold,track listing,personnel,catalogue number";
 function getKw2(){
-  let o;
-  try{ o=JSON.parse(localStorage.getItem("kw2")||"{}"); }catch(e){ o={}; }
-  const out={};
-  for(const k in KW_DEFAULTS) out[k]=(o[k]!=null?o[k]:KW_DEFAULTS[k]);
+  const o=lsJSON("kw2",{}),out={};
+  for(const k in KW_DEFAULTS)out[k]=(o[k]!=null?o[k]:KW_DEFAULTS[k]);
   out.negative=(o.negative!=null?o.negative:NEG_DEFAULT);
   return out;
 }
-function parseList(s){ return String(s||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean); }
-function saveKw2(){
-  const o={};
-  for(const k in KW_DEFAULTS) o[k]=$("kw-"+k).value.trim();
-  o.negative=$("kw-negative").value.trim();
-  localStorage.setItem("kw2",JSON.stringify(o));
-  render();
-}
+const parseList=(s)=>String(s||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);
 const SECTION_WEIGHT={lyrics:3,themes:3,background:2,legacy:1.4,influence:1.4,recording:1.2,composition:1.2,music:1,release:1,reception:1,"critical reception":1};
-function sectionWeight(sec){
-  const s=sec.toLowerCase();
-  for(const k in SECTION_WEIGHT) if(s.startsWith(k)) return SECTION_WEIGHT[k];
-  return 1;
-}
+function sectionWeight(sec){ const s=sec.toLowerCase(); for(const k in SECTION_WEIGHT)if(s.startsWith(k))return SECTION_WEIGHT[k]; return 1; }
 const WIKI_SECTIONS=["Background","Recording","Composition","Music","Lyrics","Themes","Release","Reception","Legacy","Influence"];
-function wikiSecsOff(){
-  try{ return JSON.parse(localStorage.getItem("wikiSecsOff")||"[]"); }catch(e){ return []; }
-}
+const wikiSecsOff=()=>lsJSON("wikiSecsOff",[]);
+function hlCount(){ const v=parseInt(lsGet("hlN","8"),10); return Math.min(15,Math.max(5,v||8)); }
 function extractHighlights(wiki){
   if(!wiki||!wiki.sections)return [];
-  const kw=getKw2();
-  const neg=parseList(kw.negative);
-  const off=wikiSecsOff().map(x=>x.toLowerCase());
-  const cats={}; for(const k in KW_DEFAULTS) cats[k]=parseList(kw[k]);
+  const kw=getKw2(), neg=parseList(kw.negative), off=wikiSecsOff().map(x=>x.toLowerCase());
+  const cats={}; for(const k in KW_DEFAULTS)cats[k]=parseList(kw[k]);
   const out=[];
   Object.entries(wiki.sections).forEach(([sec,txt])=>{
-    const secLow=sec.toLowerCase();
-    if(off.some(o=>secLow.includes(o)))return; // bolum kapali
+    const secLow=sec.toLowerCase(); if(off.some(o=>secLow.includes(o)))return;
     const sw=sectionWeight(sec);
     txt.split(/(?<=[.!?])\s+/).forEach(sent=>{
       if(sent.length<60||sent.length>420)return;
-      const low=sent.toLowerCase();
-      if(neg.some(n=>low.includes(n)))return; // negatif: cumle direkt elenir
+      const low=sent.toLowerCase(); if(neg.some(n=>low.includes(n)))return;
       let score=0,best=null,bestW=0;
-      for(const k in cats){
-        const hits=cats[k].reduce((a,t)=>a+(low.includes(t)?1:0),0);
-        if(hits>0){
-          score+=hits*KW_WEIGHTS[k];
-          if(KW_WEIGHTS[k]>bestW){bestW=KW_WEIGHTS[k];best=k;}
-        }
-      }
-      if(score>0)out.push({sec,cat:KW_LABELS[best],sent:sent.trim(),score:score*sw});
+      for(const k in cats){ const hits=cats[k].reduce((a,x)=>a+(low.includes(x)?1:0),0); if(hits>0){ score+=hits*KW_WEIGHTS[k]; if(KW_WEIGHTS[k]>bestW){bestW=KW_WEIGHTS[k];best=k;} } }
+      if(score>0)out.push({sec,cat:best,sent:sent.trim(),score:score*sw});
     });
   });
   return out.sort((a,b)=>b.score-a.score).slice(0,hlCount());
 }
 
-function updateAffect(){
-  const v=parseInt($("in-valence").value,10), a=parseInt($("in-arousal").value,10);
-  $("valence-val").textContent=v; $("arousal-val").textContent=a;
-  const cx=4+((v-1)/9)*102, cy=106-((a-1)/9)*102;
-  const dot=$("affect-dot"); if(dot){ dot.setAttribute("cx",cx); dot.setAttribute("cy",cy); }
-  let label;
-  if(v>=6&&a>=6)label="Heyecanlı / coşku dolu bölge.";
-  else if(v>=6&&a<6)label="Sakin / huzurlu bölge.";
-  else if(v<6&&a>=6)label="Gergin / tedirgin bölge.";
-  else label="Bitkin / düşük enerjili bölge.";
-  const lbl=$("affect-label"); if(lbl)lbl.textContent=label;
-}
-updateAffect();
+// ---------- wildcard (ritual module) ----------
+function wildInterval(){ return Math.max(2,parseInt(lsGet("wildN","7"),10)||7); }
+function rollNextWild(fromDay){ const n=wildInterval(), j=Math.floor(Math.random()*5)-2, nw=Math.max(fromDay+2,fromDay+n+j); lsSet("nextWild",String(nw)); return nw; }
+function nextWildDay(){ let v=parseInt(lsGet("nextWild","0"),10); if(!v)v=rollNextWild(maxDay()); return v; }
 
-// ---------- Log a day ----------
+// ---------- demo data ----------
+const DEMO=[
+  ["Blue","Joni Mitchell","1971",4.5,true,"Kitchen-table quiet. The piano on the title track does more than most orchestras.",["folk","singer-songwriter"]],
+  ["Remain in Light","Talking Heads","1980",5,true,"Polyrhythm as a way of thinking. Once in a Lifetime still sounds like it came from next year.",["new wave","art rock"]],
+  ["Hounds of Love","Kate Bush","1985",4.5,true,"Side two is a radio play you can dance to.",["art pop"]],
+  ["Screamadelica","Primal Scream","1991",4,false,"Rave meets gospel meets the Stones. Uneven, glorious.",["alternative dance"]],
+  ["Moon Safari","Air","1998",3.5,false,"Perfect for a slow Sunday; a little too smooth for anything else.",["downtempo","french house"]],
+  ["Kid A","Radiohead","2000",5,true,"Cold on the surface, warm underneath. How to Disappear Completely wrecked me.",["electronic","art rock"]],
+  ["Funeral","Arcade Fire","2004",4,false,"Big feelings, bigger drums.",["indie rock"]],
+  ["In Rainbows","Radiohead","2007",4.5,true,"The most human they ever sounded.",["art rock"]],
+  ["Currents","Tame Impala","2015",4,false,"Breakup record disguised as a synth-pop record.",["psychedelic pop"]],
+  ["Blonde","Frank Ocean","2016",4.5,true,"Feels like a memory of a summer you haven't had yet.",["r&b"]],
+  ["Punisher","Phoebe Bridgers","2020",3.5,false,"Lovely, a bit samey in the middle.",["indie folk"]],
+  ["Promises","Floating Points, Pharoah Sanders & The London Symphony Orchestra","2021",4,false,"One motif, forty minutes, total patience.",["ambient jazz"]]
+];
+function loadDemo(){
+  const base=new Date(); base.setDate(base.getDate()-DEMO.length);
+  S={schema:SCHEMA,demo:true,log:DEMO.map((d,i)=>{
+    const dt=new Date(base); dt.setDate(base.getDate()+i+1);
+    return {id:uid(),day:i+1,album:d[0],artist:d[1],year:d[2],rating:String(d[3]),liked:d[4],note:d[5],
+      date:dt.toISOString().slice(0,10),demoGenres:d[6],mb:null,wiki:null,analysis:"",tags:""};
+  })};
+  save(); location.hash="#/"; render(); queueCovers();
+}
+function clearDemo(){ S={schema:SCHEMA,log:[],demo:false}; save(); render(); }
+// covers for demo entries are looked up lazily (one MusicBrainz request per second)
+let coverQueueRunning=false;
+async function queueCovers(){
+  if(coverQueueRunning)return; coverQueueRunning=true;
+  try{
+    for(const e of S.log){
+      if(!S.demo)break;
+      if(e.mb||e._noCover)continue;
+      try{ const mb=await fetchCoverOnly(e.album,e.artist); if(mb){ mb.genres=e.demoGenres||[]; mb.firstDate=mb.firstDate||e.year; e.mb=mb; } else e._noCover=true; }
+      catch(err){ e._noCover=true; }
+      save(); if(currentRoute().name!=="settings")render();
+      await sleep(1100);
+    }
+  }finally{ coverQueueRunning=false; }
+}
+
+// ---------- log modal ----------
+let M=null; // modal draft
+function openLog(){
+  if(S.demo){ if(!confirm(t("demo_on_log")))return; clearDemo(); }
+  M={rating:null,liked:false,valence:5,arousal:5};
+  renderModal();
+  $("modal-bg").classList.add("open");
+  document.body.style.overflow="hidden";
+  setTimeout(()=>{ const a=$("m-album"); if(a)a.focus(); },30);
+}
+function closeLog(){ $("modal-bg").classList.remove("open"); document.body.style.overflow=""; M=null; }
+function starInput(id,val,onset){
+  const pct=val==null?0:(val/5*100);
+  let hits=""; for(let k=1;k<=10;k++)hits+=`<button type="button" aria-label="${k/2}" onclick="${onset}(${k/2})"></button>`;
+  return `<span class="srate" id="${id}" role="slider" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${val??0}" tabindex="0"
+     onkeydown="starKey(event,'${onset}',${val??0})">
+     <span class="bg">★★★★★</span><span class="fg" style="width:${pct}%">★★★★★</span><span class="hit">${hits}</span></span>`;
+}
+function starKey(ev,fn,cur){
+  if(ev.key==="ArrowRight"||ev.key==="ArrowUp"){ ev.preventDefault(); window[fn](Math.min(5,cur+0.5)); }
+  if(ev.key==="ArrowLeft"||ev.key==="ArrowDown"){ ev.preventDefault(); window[fn](Math.max(0,cur-0.5)); }
+}
+function mSetRating(v){ captureModal(); M.rating=(M.rating===v?null:v); renderModal(); const s=$("m-stars"); if(s)s.focus(); }
+function mToggleLike(){ captureModal(); M.liked=!M.liked; renderModal(); }
+function affectLabel(v,a){
+  if(v>=6&&a>=6)return t("aff_hi_pos"); if(v>=6)return t("aff_lo_pos"); if(a>=6)return t("aff_hi_neg"); return t("aff_lo_neg");
+}
+function updateAffect(){
+  const v=parseInt($("m-valence").value,10), a=parseInt($("m-arousal").value,10);
+  $("m-vv").textContent=v; $("m-av").textContent=a;
+  const dot=$("affect-dot"); if(dot){ dot.setAttribute("cx",4+((v-1)/9)*102); dot.setAttribute("cy",106-((a-1)/9)*102); }
+  $("affect-label").textContent=affectLabel(v,a);
+}
+const MODAL_FIELDS=["album","artist","date","note","prod","anx","dep","intent","valence","arousal"];
+function captureModal(){
+  if(!M)return;
+  MODAL_FIELDS.forEach(f=>{ const el=$("m-"+f); if(el)M[f]=el.value; });
+  const det=$("m-mood-box"); if(det)M.moodOpen=det.open;
+}
+function renderModal(){
+  const next=maxDay()+1;
+  const v=M.valence??5, a=M.arousal??5;
+  $("modal").innerHTML=`
+    <div class="mh">
+      <div style="flex:1"><h3 class="display" id="m-title">${t("m_title")}</h3>${P.ritual?`<div class="sub mono">${t("m_sub",{n:next})}${next>=nextWildDay()?" · <span style='color:var(--red)'>"+t("wildcard")+"</span>":""}</div>`:""}</div>
+      <button class="icon-btn" onclick="closeLog()" aria-label="${t("cancel")}">×</button>
+    </div>
+    <div class="two fld">
+      <div><label class="f" for="m-album">${t("m_album")}</label><input id="m-album" value="${esc(M.album||"")}" autocomplete="off" placeholder="Remain in Light" onkeydown="if(event.key==='Enter')logDay()" /></div>
+      <div><label class="f" for="m-artist">${t("m_artist")}</label><input id="m-artist" value="${esc(M.artist||"")}" autocomplete="off" placeholder="Talking Heads" onkeydown="if(event.key==='Enter')logDay()" /></div>
+    </div>
+    <div class="fld rate-row">
+      <div><label class="f">${t("m_rating")}</label>${starInput("m-stars",M.rating,"mSetRating")}</div>
+      <div><label class="f">&nbsp;</label><span class="val mono">${M.rating!=null?M.rating+"/5":"—"}</span>${M.rating!=null?` <button class="icon-btn" style="font-size:11px" onclick="mSetRating(${M.rating})">${t("clear")}</button>`:""}</div>
+      <div><label class="f">${t("m_like")}</label><button type="button" class="heart-tog ${M.liked?"on":""}" onclick="mToggleLike()" aria-pressed="${M.liked}">${M.liked?"♥":"♡"}</button></div>
+      <div style="margin-left:auto;min-width:150px"><label class="f" for="m-date">${t("m_date")}</label><input id="m-date" type="date" value="${esc(M.date||today())}" /></div>
+    </div>
+    <div class="fld"><label class="f" for="m-note">${t("m_review")}</label><textarea id="m-note" placeholder="${esc(t("m_review_ph"))}">${esc(M.note||"")}</textarea></div>
+    ${P.mood?`<details class="box" id="m-mood-box" ${M.moodOpen?"open":""}><summary>${t("m_mood")}</summary>
+      <div class="affect">
+        <div>
+          <label class="f">${t("m_valence")} <span class="mono" id="m-vv">${v}</span>/10</label>
+          <input id="m-valence" type="range" min="1" max="10" value="${v}" oninput="updateAffect()" style="padding:0;border:none" />
+          <label class="f" style="margin-top:10px">${t("m_arousal")} <span class="mono" id="m-av">${a}</span>/10</label>
+          <input id="m-arousal" type="range" min="1" max="10" value="${a}" oninput="updateAffect()" style="padding:0;border:none" />
+        </div>
+        <div style="border:1px solid var(--border);border-radius:8px;padding:8px;width:140px;justify-self:center">
+          <svg width="110" height="110" viewBox="0 0 110 110" style="display:block;margin:0 auto">
+            <line x1="55" y1="4" x2="55" y2="106" stroke="var(--border)"/><line x1="4" y1="55" x2="106" y2="55" stroke="var(--border)"/>
+            <text x="55" y="12" fill="var(--faint)" font-size="7" text-anchor="middle">${t("aff_tense")}</text>
+            <text x="55" y="103" fill="var(--faint)" font-size="7" text-anchor="middle">${t("aff_calm")}</text>
+            <text x="6" y="52" fill="var(--faint)" font-size="7">${t("aff_bad")}</text>
+            <text x="104" y="52" fill="var(--faint)" font-size="7" text-anchor="end">${t("aff_good")}</text>
+            <circle id="affect-dot" cx="${4+((v-1)/9)*102}" cy="${106-((a-1)/9)*102}" r="4" fill="var(--gold)"/>
+          </svg>
+          <p class="note" id="affect-label" style="text-align:center;font-size:10px;margin-top:4px">${affectLabel(v,a)}</p>
+        </div>
+      </div>
+      <div class="three" style="margin-top:12px">
+        <div><label class="f" for="m-prod">${t("m_prod")} (0–10, ${t("opt")})</label><input id="m-prod" type="number" min="0" max="10" value="${esc(M.prod||"")}" placeholder="—" /></div>
+        <div><label class="f" for="m-anx">${t("m_anx")} (0–10, ${t("opt")})</label><input id="m-anx" type="number" min="0" max="10" value="${esc(M.anx||"")}" placeholder="—" /></div>
+        <div><label class="f" for="m-dep">${t("m_dep")} (0–10, ${t("opt")})</label><input id="m-dep" type="number" min="0" max="10" value="${esc(M.dep||"")}" placeholder="—" /></div>
+      </div>
+    </details>`:""}
+    ${P.ritual?`<div class="fld"><label class="f" for="m-intent">${t("m_intent")}</label>
+      <select id="m-intent">${["","secim","zincir","wildcard"].map(k=>`<option value="${k}" ${M.intent===k?"selected":""}>${t(k?"intent_"+k:"intent_none")}</option>`).join("")}</select></div>`:""}
+    <div class="mfoot">
+      <span class="note">${t("m_note")}</span>
+      <button class="btn ghost" onclick="closeLog()">${t("cancel")}</button>
+      <button class="btn" id="btn-go" onclick="logDay()">${t("m_go")}</button>
+    </div>`;
+}
 async function logDay(){
-  const album=$("in-album").value.trim(), artist=$("in-artist").value.trim();
-  if(!album||!artist)return;
+  captureModal();
+  const album=(M.album||"").trim(), artist=(M.artist||"").trim();
+  if(!album||!artist){ (!album?$("m-album"):$("m-artist")).focus(); return; }
   clearErr();
-  const btn=$("btn-go"); btn.disabled=true; btn.textContent="Çekiliyor...";
+  const btn=$("btn-go"); btn.disabled=true; btn.textContent=t("m_going");
   try{
     let mbErr=null;
     const [mb,wiki]=await Promise.all([
       fetchMB(album,artist).catch(e=>{mbErr=e;return null;}),
       fetchWiki(album,artist).catch(()=>null)
     ]);
-    if(!mb&&mbErr)showErr("Künye çekilemedi ("+mbErr.message+") — kayıt künyesiz loglandı. Daha sonra silip yeniden loglayabilirsin.");
     const entry={
-      day:S.log.length+1,
+      id:uid(), day:maxDay()+1,
       album:(mb&&mb.title)||album, artist:(mb&&mb.artist)||artist,
-      rating:$("in-rating").value, valence:$("in-valence").value, arousal:$("in-arousal").value,
-      productivity:$("in-prod").value, anxiety:$("in-anx").value, depression:$("in-dep").value,
-      intent:$("in-intent").value,
-      note:$("in-note").value.trim(),
-      analysis:"", // Claude sohbetinden yapistirilir
-      date:($("in-date").value||new Date().toISOString().slice(0,10)),
-      mb, wiki, labelMates:null
+      rating:M.rating!=null?String(M.rating):"", liked:!!M.liked,
+      valence:P.mood?String(M.valence??""):"", arousal:P.mood?String(M.arousal??""):"",
+      productivity:P.mood?(M.prod||""):"", anxiety:P.mood?(M.anx||""):"", depression:P.mood?(M.dep||""):"",
+      intent:P.ritual?(M.intent||""):"",
+      note:(M.note||"").trim(), analysis:"", tags:"",
+      date:M.date||today(), mb, wiki, labelMates:null
     };
-    if(mb&&mb.labelIds&&mb.labelIds[0]){
-      await sleep(1100);
-      entry.labelMates=(await fetchLabelMates(mb.labelIds[0],mb.id)).slice(0,12);
+    if(mb&&mb.labelIds&&mb.labelIds[0]){ await sleep(1100); entry.labelMates=(await fetchLabelMates(mb.labelIds[0],mb.id)).slice(0,12); }
+    if(P.ritual&&entry.day>=nextWildDay()){ entry.wild=true; rollNextWild(entry.day); }
+    S.log.push(entry);
+    if(!save()){ S.log.pop(); btn.disabled=false; btn.textContent=t("m_go"); return; }
+    closeLog();
+    if(!mb&&mbErr)showErr(t("err_mb",{m:mbErr.message}));
+    if(P.autoBackup&&S.log.length%7===0)exportLog();
+    location.hash="#/album/"+entry.id;
+  }catch(e){ showErr(t("err_log",{m:e.message})); btn.disabled=false; btn.textContent=t("m_go"); }
+}
+document.addEventListener("keydown",(ev)=>{
+  if(ev.key==="Escape"&&M)closeLog();
+  if(ev.key==="n"&&!M&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||"")&&!ev.metaKey&&!ev.ctrlKey){ ev.preventDefault(); openLog(); }
+});
+
+// ---------- entry actions ----------
+function toggleAlbumLike(id){ const e=findEntry(id); if(!e)return; e.liked=!e.liked; save(); render(); }
+function setEntryRating(id,v){ const e=findEntry(id); if(!e)return; e.rating=(num(e.rating)===v?"":String(v)); save(); render(); }
+window.__rateCur=null;
+function rateCurrent(v){ if(window.__rateCur)setEntryRating(window.__rateCur,v); }
+function toggleTrack(id,ti,field){ const e=findEntry(id); const tr=e&&(((e.mb||{}).tracks)||[])[ti]; if(!tr)return; tr[field]=!tr[field]; save(); render(); }
+let editing=null;
+function startEdit(field){ editing=field; render(); const el=$("edit-"+field); if(el){el.focus();} }
+function saveEdit(id,field){ const e=findEntry(id); if(!e)return; e[field]=$("edit-"+field).value.trim(); editing=null; save(); render(); toast(t("saved")); }
+function saveTags(id){ const e=findEntry(id); if(!e)return; e.tags=$("tags-in").value.trim(); save(); render(); toast(t("saved")); }
+function removeEntry(id){
+  if(!confirm(t("del_confirm")))return;
+  S.log=S.log.filter(e=>e.id!==id); save(); location.hash="#/";
+}
+async function refetch(id){
+  const e=findEntry(id); if(!e)return;
+  const btn=$("btn-refetch"); if(btn){btn.disabled=true;btn.textContent=t("refetching");}
+  clearErr();
+  try{
+    const [mb,wiki]=await Promise.all([fetchMB(e.album,e.artist),fetchWiki(e.album,e.artist).catch(()=>null)]);
+    if(mb){
+      // keep track marks the user already made
+      const old=((e.mb||{}).tracks)||[];
+      mb.tracks.forEach(tr=>{ const o=old.find(x=>x.title===tr.title); if(o){ tr.liked=!!o.liked; tr.star=!!o.star; } });
+      e.mb=mb;
+      if(mb.labelIds&&mb.labelIds[0]){ await sleep(1100); e.labelMates=(await fetchLabelMates(mb.labelIds[0],mb.id)).slice(0,12); }
     }
-    if(entry.day>=nextWildDay()){ entry.wild=true; rollNextWild(entry.day); }
-    S.log.push(entry); S.active=S.log.length-1; save(); render();
-    if(S.log.length%7===0)exportLog(); // otomatik yedek: 7 kayitta bir, her sey dahil
-    ["in-album","in-artist","in-rating","in-note","in-prod","in-anx","in-dep"].forEach(id=>$(id).value="");
-    $("in-intent").value=""; $("in-valence").value=5; $("in-arousal").value=5; $("in-date").value=new Date().toISOString().slice(0,10); updateAffect();
-  }catch(e){ showErr("Loglanamadı: "+e.message); }
-  finally{ btn.disabled=false; btn.textContent="Günü Logla + Künye Çek"; }
+    if(wiki)e.wiki=wiki;
+    save(); render();
+  }catch(err){ showErr(t("err_mb",{m:err.message})); if(btn){btn.disabled=false;btn.textContent=t("refetch");} }
 }
 
-function saveAnalysis(i){
-  const e=S.log[i]; if(!e)return;
-  e.analysis=$("analysis-in").value.trim();
-  save(); render();
-}
-
-function removeEntry(i){
-  if(!confirm("Bu kaydı silmek istediğine emin misin? Geri alınamaz.")) return;
-  S.log.splice(i,1);
-  S.log.forEach((e,j)=>e.day=j+1);
-  if(S.active>=S.log.length)S.active=S.log.length?S.log.length-1:null;
-  save(); render();
-}
-
-// ---------- Retro ----------
-function pearson(xs,ys){
-  const n=xs.length; if(n<3)return null;
-  const mx=xs.reduce((a,b)=>a+b,0)/n, my=ys.reduce((a,b)=>a+b,0)/n;
-  let num=0,dx2=0,dy2=0;
-  for(let i=0;i<n;i++){ const dx=xs[i]-mx,dy=ys[i]-my; num+=dx*dy; dx2+=dx*dx; dy2+=dy*dy; }
-  if(dx2===0||dy2===0)return null;
-  return num/Math.sqrt(dx2*dy2);
-}
-function renderRetro(){
-  const p=$("pane-retro");
-  if(!S.log.length){ p.innerHTML='<div class="empty">Henüz kayıt yok — korelasyon için veri lazım.</div>'; return; }
-  const rows=S.log.map(e=>{
-    const g=(e.mb&&e.mb.genres&&e.mb.genres[0])||"?";
-    return {
-      day:e.day,album:e.album,rating:parseFloat(e.rating),
-      valence:parseFloat(e.valence),arousal:parseFloat(e.arousal),
-      productivity:parseFloat(e.productivity),anxiety:parseFloat(e.anxiety),depression:parseFloat(e.depression),
-      intent:e.intent||"?",genre:g
-    };
-  });
-  // valence/arousal avg by genre
-  const byG={};
-  rows.forEach(r=>{
-    if(!(byG[r.genre]=byG[r.genre]||{v:[],a:[],rt:[]}))return;
-    if(!isNaN(r.valence))byG[r.genre].v.push(r.valence);
-    if(!isNaN(r.arousal))byG[r.genre].a.push(r.arousal);
-    if(!isNaN(r.rating))byG[r.genre].rt.push(r.rating);
-  });
-  const avg=(arr)=>arr.length?(arr.reduce((a,b)=>a+b,0)/arr.length).toFixed(1):"—";
-  const genreRows=Object.entries(byG).map(([g,o])=>
-    `<li><b>${esc(g)}</b> → valence ort. <span class="mono">${avg(o.v)}</span> · arousal ort. <span class="mono">${avg(o.a)}</span> · puan ort. <span class="rating mono">${avg(o.rt)}</span> <span class="mono" style="color:var(--faint)">(n=${o.rt.length})</span></li>`
-  ).sort().join("");
-  // Pearson: valence/arousal/pain vs rating
-  const valid=rows.filter(r=>!isNaN(r.valence)&&!isNaN(r.arousal)&&!isNaN(r.rating));
-  const rV=pearson(valid.map(r=>r.valence),valid.map(r=>r.rating));
-  const rA=pearson(valid.map(r=>r.arousal),valid.map(r=>r.rating));
-  const painValid=rows.filter(r=>!isNaN(r.productivity)&&!isNaN(r.rating));
-  const rProd=pearson(painValid.map(r=>r.productivity),painValid.map(r=>r.rating));
-  const anxValid=rows.filter(r=>!isNaN(r.anxiety)&&!isNaN(r.rating));
-  const rAnx=pearson(anxValid.map(r=>r.anxiety),anxValid.map(r=>r.rating));
-  const depValid=rows.filter(r=>!isNaN(r.depression)&&!isNaN(r.rating));
-  const rDep=pearson(depValid.map(r=>r.depression),depValid.map(r=>r.rating));
-  const corrLine=(label,r,n)=>r==null?`<li><b>${label}</b> ↔ puan → yetersiz veri (n=${n})</li>`
-    :`<li><b>${label}</b> ↔ puan → <span class="mono">r=${r.toFixed(2)}</span> ${Math.abs(r)<0.2?"(zayıf/yok)":Math.abs(r)<0.5?"(orta)":"(güçlü)"} <span class="mono" style="color:var(--faint)">(n=${n})</span></li>`;
-  // intent breakdown
-  const byI={};
-  rows.forEach(r=>{ if(r.intent==="?"||isNaN(r.rating))return; (byI[r.intent]=byI[r.intent]||[]).push(r.rating); });
-  const intentRows=Object.entries(byI).map(([k,arr])=>`<li><b>${esc(k)}</b> → ort. puan <span class="rating mono">${avg(arr)}</span> <span class="mono" style="color:var(--faint)">(n=${arr.length})</span></li>`).join("");
-  // C: chain view — link consecutive entries by shared producer/label
-  const chainRows=S.log.map((e,idx)=>{
-    if(idx===0)return `<li><span class="mono" style="color:var(--faint)">1.</span> <b>${esc(e.album)}</b></li>`;
-    const prev=S.log[idx-1];
-    const pp=new Set(((prev.mb||{}).producers||[]).map(pname));
-    const shared=[
-      ...(((e.mb||{}).producers||[]).map(pname).filter(x=>pp.has(x)).map(x=>"prod: "+x)),
-      ...(((e.mb||{}).labels||[]).filter(x=>((prev.mb||{}).labels||[]).includes(x)).map(x=>"label: "+x))
-    ];
-    const isW=!!e.wild;
-    const link=isW?'<span style="color:var(--red)">⟂ wildcard</span>':(shared.length?`<span style="color:var(--gold)">→ ${esc(shared.join(" · "))}</span>`:'<span style="color:var(--faint)">→ veri bağlantısı yok (zincir sebebin sohbette)</span>');
-    return `<li>${link}<br><span class="mono" style="color:var(--faint)">${e.day}.</span> <b>${esc(e.album)}</b> — ${esc(e.artist)}</li>`;
-  }).join("");
-  const picks=[];
-  S.log.forEach(e=>(((e.mb||{}).tracks)||[]).forEach(t=>{ if(t.star||t.liked)picks.push({song:t.title,album:e.album,day:e.day,star:!!t.star,liked:!!t.liked}); }));
-  p.innerHTML=`
-    <div class="card"><div class="card-head"><span class="l">Zincir Görünümü</span><span class="h">günler arası bağlantı</span></div><ul>${chainRows||"<li>Log boş.</li>"}</ul></div>
-    ${picks.length?`<div class="card"><div class="card-head"><span class="l">Seçilmiş Şarkılar</span><span class="h">${picks.length} şarkı — ★ fav · ♥ liked</span></div><ul>
-      ${picks.sort((a,b)=>(b.star-a.star)).map(l=>`<li>${l.star?'<span style="color:var(--gold)">★</span> ':""}${l.liked?'<span style="color:var(--red)">♥</span> ':""}<b>${esc(l.song)}</b> — ${esc(l.album)} <span class="mono" style="color:var(--faint)">g${l.day}</span></li>`).join("")}</ul></div>`:""}
-    <div class="card"><div class="card-head"><span class="l">Log Tablosu</span><span class="h">${rows.length} gün</span></div>
-      <table><tr><th>Gün</th><th>Album</th><th>Puan</th><th>Valence</th><th>Arousal</th><th>Tür</th></tr>
-      ${rows.map(r=>`<tr><td class="mono">${r.day}</td><td>${esc(r.album)}</td><td class="rating mono">${isNaN(r.rating)?"—":r.rating}</td><td class="mono">${isNaN(r.valence)?"—":r.valence}</td><td class="mono">${isNaN(r.arousal)?"—":r.arousal}</td><td>${esc(r.genre)}</td></tr>`).join("")}
-      </table>
-      <p class="note">Haftalık/aylık "geriye bak" için bu tabloyu ya da Export JSON'u sohbete yapıştır — yorumu orada yaparız.</p></div>
-    <div class="card"><div class="card-head"><span class="l">Valence/Arousal ↔ Puan</span><span class="h">pearson r</span></div><ul>
-      ${corrLine("Valence",rV,valid.length)}${corrLine("Arousal",rA,valid.length)}${corrLine("Uretkenlik",rProd,painValid.length)}${corrLine("Anksiyete",rAnx,anxValid.length)}${corrLine("Depresif hissiyat",rDep,depValid.length)}</ul>
-      <p class="note">n<10'da r gürültüye çok duyarlı — önce veri biriktir.</p></div>
-    <div class="card"><div class="card-head"><span class="l">Tür ↔ Valence/Arousal/Puan</span></div><ul>${genreRows||"<li>Veri az.</li>"}</ul></div>
-    ${intentRows?`<div class="card"><div class="card-head"><span class="l">Niyetlilik ↔ Puan</span><span class="h">kendi seçim vs zincir vs wildcard</span></div><ul>${intentRows}</ul></div>`:""}`;
-}
-
-// ---------- Export / Import ----------
+// ---------- export / import ----------
 function exportLog(){
   const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
   const a=document.createElement("a");
-  a.href=URL.createObjectURL(blob); a.download="albumboxd-log.json"; a.click();
-  localStorage.setItem("lastExport",String(Date.now()));
-  render();
+  a.href=URL.createObjectURL(blob); a.download=`albumboxd-${today()}.json`; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  lsSet("lastExport",String(Date.now())); render();
 }
 function importLog(ev){
   const f=ev.target.files[0]; if(!f)return;
   const r=new FileReader();
-  r.onload=()=>{ try{ S=JSON.parse(r.result); save(); render(); }catch(e){ showErr("Import başarısız: geçersiz JSON."); } };
+  r.onload=()=>{
+    try{
+      const o=normalize(JSON.parse(r.result));
+      S=o; S.demo=false;
+      if(save()){ toast(t("imported",{n:S.log.length})); location.hash="#/"; render(); }
+    }catch(e){ showErr(t("err_import")); }
+    ev.target.value="";
+  };
   r.readAsText(f);
 }
+function wipeAll(){ if(!confirm(t("wipe_confirm")))return; S={schema:SCHEMA,log:[],demo:false}; save(); toast(t("wiped")); location.hash="#/"; }
 
-// ---------- Theme ----------
-function getTheme(){
-  try{ return JSON.parse(localStorage.getItem("theme")||"{}"); }catch(e){ return {}; }
+// ---------- router ----------
+function currentRoute(){
+  const h=(location.hash||"#/").slice(1).split("/").filter(Boolean);
+  if(!h.length)return {name:"albums"};
+  if(h[0]==="album")return {name:"album",id:decodeURIComponent(h[1]||"")};
+  if(["diary","stats","settings"].includes(h[0]))return {name:h[0]};
+  return {name:"albums"};
 }
-function applyTheme(){
-  const t=getTheme();
-  document.body.classList.toggle("light",t.mode==="light");
-  document.body.classList.toggle("compact",t.density==="compact");
-  document.body.classList.toggle("nocover",t.cover==="hide");
-  document.documentElement.style.setProperty("--coversize",(t.cover&&t.cover!=="hide"?t.cover:"84")+"px");
-  document.body.style.zoom=(parseInt(t.font||"100",10)/100);
-  const root=document.documentElement.style;
-  const accent=t.accent||"#C9A24B";
-  root.setProperty("--gold",accent);
-  // hover tonu: accent'i hafif acik yap
-  const h=accent.replace("#",""); const n=parseInt(h,16);
-  const lighten=(c)=>Math.min(255,c+22);
-  const r=lighten(n>>16&255),g=lighten(n>>8&255),b=lighten(n&255);
-  root.setProperty("--gold-h",`rgb(${r},${g},${b})`);
-}
-function saveTheme(){
-  const t={mode:$("th-mode").value,accent:$("th-accent").value,density:$("th-density").value,
-    cover:$("th-cover")?$("th-cover").value:"84",font:$("th-font")?$("th-font").value:"100"};
-  localStorage.setItem("theme",JSON.stringify(t));
-  applyTheme();
-}
-function saveWikiSecs(){
-  const off=[...document.querySelectorAll("#wiki-secs input")].filter(c=>!c.checked).map(c=>c.value);
-  localStorage.setItem("wikiSecsOff",JSON.stringify(off));
-  render();
-}
-function restoreSettingsInputs(){
-  const t=getTheme();
-  if($("th-mode"))$("th-mode").value=t.mode||"dark";
-  if($("th-accent"))$("th-accent").value=t.accent||"#C9A24B";
-  if($("th-density"))$("th-density").value=t.density||"normal";
-  if($("th-wild"))$("th-wild").value=wildInterval();
-  if($("th-start"))$("th-start").value=localStorage.getItem("startTab")||"debrief";
-  if($("th-hl"))$("th-hl").value=hlCount();
-  if($("th-cover"))$("th-cover").value=t.cover||"84";
-  if($("th-font"))$("th-font").value=t.font||"100";
-  const ws=$("wiki-secs");
-  if(ws){
-    const off=wikiSecsOff();
-    ws.innerHTML=WIKI_SECTIONS.map(s=>`<label style="display:flex;gap:6px;align-items:center;font-size:11px;text-transform:none;letter-spacing:0;color:var(--body)">
-      <input type="checkbox" value="${s}" ${off.includes(s)?"":"checked"} onchange="saveWikiSecs()" style="width:auto" /> ${s}</label>`).join("");
+window.addEventListener("hashchange",()=>{ editing=null; clearErr(); render(); window.scrollTo({top:0}); });
+
+// ---------- views ----------
+let gridQuery="", gridSort="day";
+function renderChrome(route){
+  const items=[["albums","#/","nav_albums"],["diary","#/diary","nav_diary"],["stats","#/stats","nav_stats"],["settings","#/settings","nav_settings"]];
+  $("nav").innerHTML=items.map(([k,h,l])=>`<a href="${h}" class="${route.name===k||(k==="albums"&&route.name==="album")?"on":""}">${t(l)}</a>`).join("");
+  const dc=$("daychip"); const n=maxDay();
+  dc.style.display=P.ritual&&S.log.length&&!S.demo?"":"none";
+  dc.textContent=t("daychip",{n,next:n+1});
+  document.querySelector("#btn-add span").textContent=t("log");
+  const b=[];
+  if(justMigrated)b.push(`<div class="banner"><span class="sp">${t("migrated")}</span><button class="btn sm ghost" onclick="justMigrated=false;render()">${t("ok")}</button></div>`);
+  if(S.demo)b.push(`<div class="banner"><span class="sp">${t("demo_banner")}</span><button class="btn sm" onclick="clearDemo()">${t("demo_clear")}</button></div>`);
+  else if(S.log.length){
+    const last=parseInt(lsGet("lastExport","0"),10);
+    if(!last||Date.now()-last>7*86400000)b.push(`<div class="banner warn"><span class="sp">${t("backup_warn")}</span><button class="btn sm danger" onclick="exportLog()">${t("backup_now")}</button></div>`);
   }
-  const gp=$("in-gproxy"); if(gp)gp.value=gproxy();
-  const kw=getKw2();
-  for(const k in KW_DEFAULTS){ const el=$("kw-"+k); if(el)el.value=kw[k]; }
-  const ng=$("kw-negative"); if(ng)ng.value=kw.negative;
-}
-applyTheme();
-
-// ---------- Tabs & render ----------
-function switchTab(t){
-  ["debrief","retro","settings"].forEach(x=>{
-    $("pane-"+x).style.display=x===t?"block":"none";
-    $("tab-"+x).classList.toggle("on",x===t);
-  });
-  if(t==="retro")renderRetro();
-  if(t==="settings")restoreSettingsInputs();
+  $("banners").innerHTML=b.join("");
+  $("foot").innerHTML=t("foot",{src:`<a href="https://github.com/mehmetemreak/albumboxd" target="_blank" rel="noopener">GitHub</a> · MusicBrainz · Cover Art Archive · Wikipedia`});
 }
 
-function render(){
-  const n=S.log.length, next=n+1;
-  const badge=$("day-badge");
-  badge.textContent=`Gün ${n} tamam · Sırada: Gün ${next}`;
-  badge.className="day-badge";
-
-  // streak: ardisik takvim gunleri
-  const dates=[...new Set(S.log.map(e=>e.date))].sort();
-  let streak=0;
-  if(dates.length){
-    streak=1;
-    for(let k=dates.length-1;k>0;k--){
-      if((new Date(dates[k])-new Date(dates[k-1]))/86400000===1)streak++; else break;
-    }
-  }
-  const sb=$("streak-badge");
-  if(sb){ if(streak>1){sb.style.display="inline-block";sb.textContent=`seri: ${streak} gün`;} else sb.style.display="none"; }
-
-  // yedek uyarisi
-  const bw=$("backup-warn");
-  if(bw){
-    const last=parseInt(localStorage.getItem("lastExport")||"0",10);
-    const stale=S.log.length&&(!last||Date.now()-last>7*86400000);
-    bw.style.display=stale?"block":"none";
-    if(stale)bw.textContent="Son yedekten 7+ gün geçti — Export'a bas.";
-  }
-
-  // arsiv: arama + siralama
-  const q=(($("arc-search")||{}).value||"").toLowerCase().trim();
-  const sortBy=(($("arc-sort")||{}).value)||"day";
+function viewEmpty(){
+  return `<section class="hero">
+    <h1 class="display">${t("hero_title")}</h1>
+    <p>${t("hero_body")}</p>
+    <div class="acts">
+      <button class="btn" onclick="openLog()">${t("hero_log")}</button>
+      <button class="btn ghost" onclick="loadDemo()">${t("hero_demo")}</button>
+      <button class="btn ghost" onclick="$('import-file').click()">${t("hero_import")}</button>
+    </div>
+    <div class="how">
+      <div><b>${t("how1_t")}</b>${t("how1")}</div>
+      <div><b>${t("how2_t")}</b>${t("how2")}</div>
+      <div><b>${t("how3_t")}</b>${t("how3")}</div>
+    </div>
+  </section>`;
+}
+function tileHTML(e){
+  const st=starsText(e.rating);
+  return `<div class="cell">
+    <a class="tile" href="#/album/${encodeURIComponent(e.id)}" title="${esc(e.album)} — ${esc(e.artist)}">
+      ${P.ritual&&!S.demo?`<span class="chip ${e.wild?"wild":""}">${e.day}</span>`:""}
+      ${artHTML(e,250)}
+      <span class="ov">${st?`<span class="st">${st}</span>`:""}${e.liked?'<span class="ht">♥</span>':""}</span>
+    </a>
+    <div class="under">${st?`<span class="st">${st}</span>`:""}${e.liked?'<span class="ht">♥</span>':""}${e.note?'<span title="review">≡</span>':""}</div>
+  </div>`;
+}
+function viewAlbums(){
+  if(!S.log.length)return viewEmpty();
+  const q=gridQuery.toLowerCase().trim();
   let list=S.log.slice();
-  if(q)list=list.filter(e=>[e.album,e.artist,((e.mb||{}).genres||[]).join(" "),(e.tags||"")].join(" ").toLowerCase().includes(q));
-  list.sort((a,b)=>sortBy==="day"?b.day-a.day:((parseFloat(b[sortBy])||0)-(parseFloat(a[sortBy])||0)));
+  if(q)list=list.filter(e=>[e.album,e.artist,((e.mb||{}).genres||[]).join(" "),e.tags||"",e.note||""].join(" ").toLowerCase().includes(q));
+  const cmp={
+    day:(a,b)=>b.day-a.day,
+    date:(a,b)=>(b.date||"").localeCompare(a.date||"")||b.day-a.day,
+    rating:(a,b)=>(num(b.rating)??-1)-(num(a.rating)??-1)||b.day-a.day,
+    year:(a,b)=>(yearOf(b)||"0").localeCompare(yearOf(a)||"0"),
+    valence:(a,b)=>(num(b.valence)??-1)-(num(a.valence)??-1)
+  }[gridSort]||((a,b)=>b.day-a.day);
+  list.sort(cmp);
+  const sorts=["day","date","rating","year"].concat(P.mood?["valence"]:[]);
+  return `
+    <div class="sh"><h2>${t("nav_albums")}</h2><span class="r">${t("n_albums",{n:S.log.length})}</span></div>
+    <div class="toolbar">
+      <input id="g-q" placeholder="${esc(t("search"))}" value="${esc(gridQuery)}" oninput="gridQuery=this.value;renderGridOnly()" />
+      <select onchange="gridSort=this.value;render()">${sorts.map(s=>`<option value="${s}" ${gridSort===s?"selected":""}>${t("sort_"+s)}</option>`).join("")}</select>
+      <button class="btn sm ghost" onclick="openRandom()">${t("random")}</button>
+    </div>
+    <div class="grid" id="grid">${list.length?list.map(tileHTML).join(""):`<p class="note">${t("no_match")}</p>`}</div>`;
+}
+function renderGridOnly(){
+  // re-render the grid without losing focus in the search box
+  const pos=$("g-q").selectionStart;
+  render(); const el=$("g-q"); if(el){ el.focus(); el.setSelectionRange(pos,pos); }
+}
+function openRandom(){ if(!S.log.length)return; const e=S.log[Math.floor(Math.random()*S.log.length)]; location.hash="#/album/"+e.id; }
 
-  $("archive-list").innerHTML=list.length
-    ? list.map((e)=>{
-        const i=S.log.indexOf(e);
-        const cov=e.mb&&e.mb.id?`https://coverartarchive.org/release-group/${e.mb.id}/front-250`:null;
-        return `<button class="arc-item ${S.active===i?"active":""}" onclick="S.active=${i};render()">
-          ${cov?`<img class="cover-thumb" src="${cov}" loading="lazy" onerror="this.style.visibility='hidden'" alt="" />`:'<span class="cover-thumb"></span>'}
-          <span class="meta"><span class="t"><span class="mono" style="color:var(--faint)">${e.day}.</span> ${esc(e.album)}</span><small>${esc(e.artist)}${e.rating?` · ${esc(e.rating)}/5`:""}</small></span></button>`;
-      }).join("")
-    : (S.log.length?'<p style="font-size:12px;color:var(--faint)">Aramayla eşleşen kayıt yok.</p>':'<p style="font-size:12px;color:var(--faint)">İlk albümü logla — sayaç başlasın.</p>');
-
-  const d=$("dossier");
-  if(S.active==null||!S.log[S.active]){ d.innerHTML='<div class="empty">Günü logla ya da arşivden bir kayıt seç.</div>'; return; }
-  const i=S.active, e=S.log[i], mb=e.mb, wiki=e.wiki;
-
-  d.innerHTML=`
-    <div class="head">
-      <div style="display:flex;gap:16px;align-items:flex-start">
-        ${mb&&mb.id?`<img class="cover-big" src="https://coverartarchive.org/release-group/${mb.id}/front-250" onerror="this.style.display='none'" alt="" />`:""}
-        <div>
-          <span class="stamp${e.wild?" wildstamp":""}">Gün ${e.day}${e.wild?" · wildcard":""}</span>
-          <p class="t display" style="margin-top:8px">${esc(e.album)}</p>
-      <p class="a">${esc(e.artist)}${mb&&mb.firstDate?` <span class="mono">· ${esc(mb.firstDate)}</span>`:""}${e.rating?` · <span class="rating">${esc(e.rating)}/5</span>`:""}${e.valence?` · valence: ${esc(e.valence)}`:""}${e.arousal?` · arousal: ${esc(e.arousal)}`:""}${e.productivity?` · uretkenlik: ${esc(e.productivity)}`:""}${e.anxiety?` · anksiyete: ${esc(e.anxiety)}`:""}${e.depression?` · depresif: ${esc(e.depression)}`:""}${e.intent?` · ${esc(e.intent)}`:""}</p>
+function viewAlbum(id){
+  const e=findEntry(id);
+  if(!e)return `<div class="hero"><p>${t("not_found")}</p><a class="btn" href="#/">${t("back")}</a></div>`;
+  window.__rateCur=e.id;
+  const mb=e.mb, wiki=e.wiki, big=coverUrl(e,500);
+  const seq=sortedByDay(), idx=seq.findIndex(x=>x.id===e.id), prev=seq[idx-1], nxt=seq[idx+1];
+  const yr=yearOf(e);
+  const hl=extractHighlights(wiki);
+  const genres=(mb&&mb.genres&&mb.genres.length?mb.genres:(e.demoGenres||[]));
+  const moodBits=P.mood?[["m_valence",e.valence],["m_arousal",e.arousal],["m_prod",e.productivity],["m_anx",e.anxiety],["m_dep",e.depression]].filter(x=>x[1]!==""&&x[1]!=null):[];
+  const tracks=(mb&&mb.tracks)||[];
+  const credits=mb&&!mb.lite?[
+    mb.firstDate?[t("first_release"),`<span class="mono">${esc(mb.firstDate)}</span>`]:null,
+    mb.labels.length?[t("label"),esc(mb.labels.join(", "))]:null,
+    mb.producers.length?[t("producer"),esc(mb.producers.map(pname).join(", "))]:null,
+    mb.engineers.length?[t("engineers"),esc(mb.engineers.join(", "))]:null
+  ].filter(Boolean):[];
+  const editBlock=(field,label,ph,big)=>{
+    const val=e[field]||"";
+    if(editing===field)return `<div class="blk"><div class="sh"><h2>${label}</h2></div>
+      <textarea id="edit-${field}" style="min-height:${big?200:110}px" placeholder="${esc(ph)}">${esc(val)}</textarea>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm" onclick="saveEdit('${e.id}','${field}')">${t("save")}</button><button class="btn sm ghost" onclick="editing=null;render()">${t("cancel")}</button></div></div>`;
+    return `<div class="blk"><div class="sh"><h2>${label}</h2><button class="btn sm ghost" style="margin-left:auto" onclick="startEdit('${field}')">${t("edit")}</button></div>
+      ${val?`<p class="${field==="note"?"review":"analysis"}">${esc(val)}</p>`:`<p class="note">${field==="note"?t("no_review"):esc(ph)}</p>`}</div>`;
+  };
+  return `<article class="album">
+    ${big?`<div class="backdrop" aria-hidden="true"><div style="background-image:url('${big}')"></div></div>`:""}
+    <div class="album-in">
+      <div class="ahead">
+        <div class="acover">${artHTML(e,500)}</div>
+        <div class="ameta">
+          ${P.ritual&&!S.demo?`<span class="stamp ${e.wild?"wild":""}">${t("day")} ${e.day}${e.wild?" · "+t("wildcard"):""}</span>`:""}
+          <h1 class="display">${esc(e.album)}</h1>
+          <div class="by">${esc(e.artist)}${yr?` <span class="y">· ${esc(yr)}</span>`:""}</div>
+          ${genres.length?`<div style="margin-top:12px">${genres.map(g=>`<span class="tag">${esc(g)}</span>`).join("")}</div>`:""}
+          <div class="yourlog">
+            ${starInput("a-stars",num(e.rating),"rateCurrent")}
+            <span class="mono" style="font-size:12px;color:var(--muted)">${num(e.rating)!=null?e.rating+"/5":"—"}</span>
+            <button class="heart-tog ${e.liked?"on":""}" onclick="toggleAlbumLike('${e.id}')" aria-pressed="${e.liked}" title="${t("m_like")}">${e.liked?"♥":"♡"}</button>
+            <span class="when">${t("listened",{d:esc(e.date)})}</span>
+            <button class="icon-btn" style="margin-left:auto;font-size:13px" onclick="removeEntry('${e.id}')" title="${t("delete")}">${t("delete")}</button>
+          </div>
+          ${moodBits.length||(P.ritual&&e.intent)?`<div class="moodline">${moodBits.map(([k,v])=>`<span>${t(k)}: <span class="mono">${esc(v)}</span></span>`).join("")}${P.ritual&&e.intent?`<span>${t("m_intent")}: ${t("intent_"+e.intent)}</span>`:""}</div>`:""}
         </div>
       </div>
-      <button class="del" onclick="removeEntry(${i})">×</button>
-    </div>
-    ${e.note?`<div class="card"><div class="card-head"><span class="l">Debrief Notun</span><span class="h">${esc(e.date)}</span></div><p>${esc(e.note)}</p></div>`:""}
-    ${mb?`<div class="card"><div class="card-head"><span class="l">Künye</span><span class="h">musicbrainz — kesin veri</span></div><ul>
-      ${mb.firstDate?`<li><b>İlk yayın:</b> <span class="mono">${esc(mb.firstDate)}</span></li>`:""}
-      ${mb.labels.length?`<li><b>Label:</b> ${esc(mb.labels.join(", "))}</li>`:""}
-      ${mb.producers.length?`<li><b>Prodüktör:</b> ${esc(mb.producers.map(pname).join(", "))}</li>`:""}
-      ${mb.engineers.length?`<li><b>Mühendislik/Mix:</b> ${esc(mb.engineers.join(", "))}</li>`:""}
-      </ul>${mb.genres.length?`<div style="margin-top:8px">${mb.genres.map(g=>`<span class="tag">${esc(g)}</span>`).join("")}</div>`:""}
-      <p class="src">Kaynak: <a href="${esc(mb.url)}" target="_blank" rel="noopener">MusicBrainz</a></p></div>`:""}
-    ${mb&&(mb.tracks||[]).length?`<div class="card"><div class="card-head"><span class="l">Tracklist</span>
-      <button class="mini" onclick="toggleTracks(${i})">${openTracks.has(i)?"Gizle":"Göster ("+mb.tracks.length+")"}</button>
-      <span class="h">★ fav · ♥ liked </span></div>
-      ${openTracks.has(i)?`<ul>
-      ${mb.tracks.map((t,ti)=>`<li style="display:flex;align-items:center;gap:6px">
-        <button onclick="toggleStar(${i},${ti})" title="fav" style="background:none;border:none;cursor:pointer;font-size:14px;color:${t.star?"var(--gold)":"var(--faint)"}">${t.star?"★":"☆"}</button>
-        <button onclick="toggleLike(${i},${ti})" title="like" style="background:none;border:none;cursor:pointer;font-size:14px;color:${t.liked?"var(--red)":"var(--faint)"}">${t.liked?"♥":"♡"}</button>
-        <span style="flex:1">${esc(t.title)}</span>
-        ${t.length?`<span class="mono" style="color:var(--faint);font-size:11px">${fmtLen(t.length)}</span>`:""}
-      </li>`).join("")}</ul>`:`<p class="note" style="margin-top:0">${mb.tracks.filter(t=>t.star||t.liked).length?mb.tracks.filter(t=>t.star).length+" ★ · "+mb.tracks.filter(t=>t.liked).length+" ♥ işaretli":"Katlanmış — işaretlemek için aç."}</p>`}
-    </div>`:""}
-    ${wiki&&wiki.extract?`<div class="card"><div class="card-head"><span class="l">Bağlam Özeti</span><span class="h">wikipedia — giriş</span></div><p>${esc(wiki.extract)}</p>
-      <p class="src">Kaynak: <a href="${esc(wiki.url)}" target="_blank" rel="noopener">${esc(wiki.title)}</a></p></div>`:""}
-    ${(()=>{const hl=extractHighlights(wiki);return hl.length?`<div class="card"><div class="card-head"><span class="l">Highlight'lar</span><span class="h">wikipedia — merak filtreli</span></div><ul>
-      ${hl.map(h=>`<li><span class="tag">${esc(h.sec)}${h.cat?` · ${esc(h.cat)}`:""}</span> ${esc(h.sent)}</li>`).join("")}</ul>
-      <p class="note">Filtre kelimeyle çalışır, anlamla değil — kaçanlar için makale linki yukarıda, derin yorum sohbette.</p></div>`:""})()}
-    ${e.labelMates&&e.labelMates.length?`<div class="card"><div class="card-head"><span class="l">Zincir Malzemesi</span><span class="h">aynı label — dönem komşuları</span></div><ul>
-      ${e.labelMates.map(m=>`<li>${esc(m.title)} — <b>${esc(m.artist)}</b>${m.date?` <span class="mono" style="color:var(--faint)">${esc(m.date.slice(0,4))}</span>`:""}</li>`).join("")}
-      </ul><p class="note">Öneri değil ham madde: aynı label = aynı A&R kulağı. Zincir bağlantısını sohbette bu veriyle kur.</p></div>`:""}
-    <div class="card"><div class="card-head"><span class="l">Genius Açıklamaları</span><span class="h">en yüksek oylu yorumlar</span></div>
-      ${e.genius
-        ? e.genius.map(g=>`<div style="margin-bottom:10px"><p style="font-size:12px;color:var(--gold)">${esc(g.song)}${g.url?` <a href="${esc(g.url)}" target="_blank" rel="noopener" style="color:var(--faint);font-size:10px">genius↗</a>`:""}</p>
-            ${g.annotations.map(a=>`<p style="margin-top:4px">${esc(a)}…</p>`).join("")||`<p class="note">${g.url?"Bu şarkı için yeterli uzunlukta açıklama yok.":"Genius'ta bu şarkı için eşleşme bulunamadı."}</p>`}</div>`).join("")
-        : `<p class="note" style="margin-top:0;margin-bottom:10px">Genius'ta ayrı bir "resmi açıklama" katmanı yok — hepsi topluluk yazımı. En çok oy alanlar getirilir, kısa yorumlar elenir.</p>
-           <button class="go" id="btn-genius" onclick="genGenius(${i})">Açıklamaları Çek</button>`}
-    </div>
-    <div class="card"><div class="card-head"><span class="l">Etiketler</span><span class="h">virgüllü — arama bunlara da bakar</span></div>
-      <div style="display:flex;gap:8px">
-        <input id="tags-in" value="${esc(e.tags||"")}" placeholder="yağmurlu gün, tez arası, kulaklık..." />
-        <button class="go" onclick="S.log[${i}].tags=$('tags-in').value.trim();save();render()">Kaydet</button>
+      <div class="acols">
+        <div>
+          ${editBlock("note",t("your_review"),t("m_review_ph"))}
+          ${wiki&&wiki.extract?`<div class="blk"><div class="sh"><h2>${t("context")}</h2><span class="r">Wikipedia</span></div><p>${esc(wiki.extract)}</p>
+            <p class="src"><a href="${esc(wiki.url)}" target="_blank" rel="noopener">${esc(wiki.title)} ↗</a></p></div>`:""}
+          ${hl.length?`<div class="blk"><div class="sh"><h2>${t("highlights")}</h2><span class="r">${hl.length}</span></div><ul>
+            ${hl.map(h=>`<li><span class="tag acc">${esc(h.sec)}</span> ${esc(h.sent)}</li>`).join("")}</ul><p class="note" style="margin-top:6px">${t("hl_note")}</p></div>`:""}
+          ${editBlock("analysis",t("analysis"),t("analysis_ph"),true)}
+          ${mb&&tracks.length?`<div class="blk"><div class="sh"><h2>${t("genius")}</h2></div>
+            ${e.genius?e.genius.map(g=>`<div style="margin-bottom:12px"><p style="font-size:13px;color:var(--gold)">${esc(g.song)}${g.url?` <a href="${esc(g.url)}" target="_blank" rel="noopener" style="color:var(--faint);font-size:11px">genius ↗</a>`:""}</p>
+              ${g.annotations.map(a=>`<p style="margin-top:4px">${esc(a)}…</p>`).join("")||`<p class="note">${g.url?t("genius_none"):t("genius_nomatch")}</p>`}</div>`).join("")
+            :(gproxy()?`<button class="btn sm" id="btn-genius" onclick="genGenius('${e.id}')">${t("genius_btn")}</button>`:`<p class="note">${t("genius_noproxy")}</p>`)}
+          </div>`:""}
+        </div>
+        <aside class="side">
+          ${credits.length?`<div class="blk"><div class="sh"><h2>${t("credits")}</h2></div><dl class="credit">${credits.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
+            <p class="src"><a href="${esc(mb.url)}" target="_blank" rel="noopener">${t("src_mb")} ↗</a></p></div>`:""}
+          ${!S.demo&&(!mb||mb.lite)?`<div class="blk"><button class="btn sm ghost" id="btn-refetch" onclick="refetch('${e.id}')">${t("refetch")}</button></div>`:""}
+          ${tracks.length?`<div class="blk"><div class="sh"><h2>${t("tracklist")}</h2><span class="r">${t("tr_hint")}</span></div><ul class="tracks">
+            ${tracks.map((tr,ti)=>`<li><span class="n">${ti+1}</span>
+              <button class="tbtn star ${tr.star?"on":""}" onclick="toggleTrack('${e.id}',${ti},'star')" aria-label="★">${tr.star?"★":"☆"}</button>
+              <button class="tbtn like ${tr.liked?"on":""}" onclick="toggleTrack('${e.id}',${ti},'liked')" aria-label="♥">${tr.liked?"♥":"♡"}</button>
+              <span>${esc(tr.title)}</span>${tr.length?`<span class="ln">${fmtLen(tr.length)}</span>`:""}</li>`).join("")}</ul></div>`:""}
+          ${P.ritual&&e.labelMates&&e.labelMates.length?`<div class="blk"><div class="sh"><h2>${t("chain_mat")}</h2></div><ul>
+            ${e.labelMates.map(m=>`<li>${esc(m.title)} — <b>${esc(m.artist)}</b>${m.date?` <span class="mono" style="color:var(--faint);font-size:11px">${esc(m.date.slice(0,4))}</span>`:""}</li>`).join("")}
+            </ul><p class="note" style="margin-top:6px">${t("chain_note")}</p></div>`:""}
+          <div class="blk"><div class="sh"><h2>${t("tags")}</h2></div>
+            <div style="display:flex;gap:6px"><input id="tags-in" value="${esc(e.tags||"")}" placeholder="${esc(t("tags_ph"))}" onkeydown="if(event.key==='Enter')saveTags('${e.id}')" /><button class="btn sm" onclick="saveTags('${e.id}')">${t("save")}</button></div>
+            ${e.tags?`<div style="margin-top:8px">${e.tags.split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<a class="tag" href="#/" data-q="${esc(x)}" onclick="gridQuery=this.dataset.q">${esc(x)}</a>`).join("")}</div>`:""}
+          </div>
+        </aside>
       </div>
-      ${e.tags?`<div style="margin-top:8px">${e.tags.split(",").map(t=>t.trim()).filter(Boolean).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>`:""}
+      <div class="pn">
+        ${prev?`<a href="#/album/${encodeURIComponent(prev.id)}">${t("prev")} ${esc(prev.album)}</a>`:"<span></span>"}
+        ${nxt?`<a href="#/album/${encodeURIComponent(nxt.id)}">${esc(nxt.album)} ${t("next")}</a>`:"<span></span>"}
+      </div>
     </div>
-    <div class="card">
-      <div class="card-head"><span class="l">Claude Analizi</span><span class="h">sohbetten yapıştır</span></div>
-      ${e.analysis
-        ? `<p class="analysis">${esc(e.analysis)}</p>
-           <button class="mini" style="margin-top:10px" onclick="S.log[${i}].analysis='';save();render()">Düzenle</button>`
-        : `<p class="note" style="margin-top:0;margin-bottom:10px">Dönem/soy hattı/anatomi/söz dünyası/trivia analizi sohbette üretilir; çıktıyı buraya yapıştır.</p>
-           <textarea id="analysis-in" style="min-height:120px" placeholder="Claude'un analizini buraya yapıştır..."></textarea>
-           <button class="go" style="margin-top:10px" onclick="saveAnalysis(${i})">Kaydet</button>`}
-    </div>`;
+  </article>`;
+}
+const fmtLen=(ms)=>ms?`${Math.floor(ms/60000)}:${String(Math.floor((ms%60000)/1000)).padStart(2,"0")}`:"";
+
+function viewDiary(){
+  if(!S.log.length)return viewEmpty();
+  const list=S.log.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||b.day-a.day);
+  const groups=[]; let cur=null;
+  list.forEach(e=>{ const k=(e.date||"").slice(0,7); if(!cur||cur.k!==k){ cur={k,items:[]}; groups.push(cur); } cur.items.push(e); });
+  const mname=(k)=>{ const [y,m]=k.split("-"); return `${MONTHS[P.lang][parseInt(m,10)-1]||k} ${y}`; };
+  return `<div class="sh"><h2>${t("nav_diary")}</h2><span class="r">${t("n_albums",{n:S.log.length})}</span></div>
+    ${groups.map(g=>`<section class="month"><h3>${esc(mname(g.k))}</h3>
+      ${g.items.map(e=>{ const u=coverUrl(e,250); return `<a class="drow" href="#/album/${encodeURIComponent(e.id)}">
+        <span class="dd">${parseInt((e.date||"").slice(8,10),10)||"·"}</span>
+        ${u?`<img src="${u}" loading="lazy" alt="" onerror="this.outerHTML='<span class=&quot;ph&quot; style=&quot;background:hsl(${hue(e.album+e.artist)},38%,26%)&quot;></span>'" />`:`<span class="ph" style="background:hsl(${hue(e.album+e.artist)},38%,26%)"></span>`}
+        <span class="tt"><b>${esc(e.album)}</b><small>${esc(e.artist)}</small></span>
+        <span class="yr">${esc(yearOf(e))}</span>
+        <span class="stars">${starsText(e.rating)}</span>
+        <span class="ht">${e.liked?"♥":""}</span>
+        <span class="rv" title="review">${e.note?"≡":""}</span>
+        <span class="dn">${P.ritual&&!S.demo?(e.wild?`<span style="color:var(--red)">${e.day}</span>`:e.day):""}</span>
+      </a>`; }).join("")}
+    </section>`).join("")}`;
 }
 
-if($("in-date"))$("in-date").value=new Date().toISOString().slice(0,10);
+function pearson(xs,ys){
+  const n=xs.length; if(n<3)return null;
+  const mx=xs.reduce((a,b)=>a+b,0)/n, my=ys.reduce((a,b)=>a+b,0)/n;
+  let nu=0,dx2=0,dy2=0;
+  for(let i=0;i<n;i++){ const dx=xs[i]-mx,dy=ys[i]-my; nu+=dx*dy; dx2+=dx*dx; dy2+=dy*dy; }
+  if(dx2===0||dy2===0)return null;
+  return nu/Math.sqrt(dx2*dy2);
+}
+function barList(pairs,max){
+  const m=max||Math.max(1,...pairs.map(p=>p[1]));
+  return `<ul class="bars">${pairs.map(([l,v])=>`<li><span class="lbl">${esc(l)}</span><span><span class="bar" style="display:block;width:${Math.max(2,v/m*100)}%"></span></span><span class="num">${v}</span></li>`).join("")}</ul>`;
+}
+function viewStats(){
+  if(!S.log.length)return `<div class="hero"><p>${t("st_empty")}</p><button class="btn" onclick="openLog()">${t("hero_log")}</button></div>`;
+  const yNow=today().slice(0,4);
+  const rated=S.log.map(e=>num(e.rating)).filter(v=>v!=null);
+  const avg=rated.length?(rated.reduce((a,b)=>a+b,0)/rated.length).toFixed(2):"—";
+  const sk=streaks();
+  const thisYear=S.log.filter(e=>(e.date||"").startsWith(yNow));
+  // rating histogram 0.5..5
+  const buckets=[]; for(let k=1;k<=10;k++)buckets.push(rated.filter(v=>Math.round(v*2)===k).length);
+  const hmax=Math.max(1,...buckets);
+  const count=(arr)=>{ const m={}; arr.forEach(x=>{ if(x)m[x]=(m[x]||0)+1; }); return Object.entries(m).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])); };
+  const genres=count(S.log.flatMap(e=>((e.mb&&e.mb.genres&&e.mb.genres.length?e.mb.genres:e.demoGenres)||[]).slice(0,2))).slice(0,8);
+  const artists=count(S.log.map(e=>e.artist)).slice(0,8);
+  const decades=count(S.log.map(e=>{ const y=parseInt(yearOf(e),10); return y?Math.floor(y/10)*10+"s":null; })).sort((a,b)=>a[0].localeCompare(b[0]));
+  const months=MONTHS[P.lang].map((m,i)=>[m.slice(0,3),thisYear.filter(e=>parseInt(e.date.slice(5,7),10)===i+1).length]);
+  const mmax=Math.max(1,...months.map(m=>m[1]));
+  let html=`<div class="sh"><h2>${t("nav_stats")}</h2></div>
+    <div class="big">
+      <div><b>${S.log.length}</b><span>${t("st_total")}</span></div>
+      <div><b>${thisYear.length}</b><span>${t("st_year")}</span></div>
+      <div><b>${sk.current}</b><span>${t("st_streak")}</span></div>
+      <div><b>${sk.longest}</b><span>${t("st_longest")}</span></div>
+      <div><b>${avg}</b><span>${t("st_avg")}</span></div>
+      <div><b>${S.log.filter(e=>e.liked).length}</b><span>${t("st_liked")}</span></div>
+    </div>
+    <div class="cols2">
+      <div class="blk"><div class="sh"><h2>${t("st_dist")}</h2><span class="r">n=${rated.length}</span></div>
+        <div class="hist">${buckets.map((b,k)=>`<div style="height:${b/hmax*100}%" title="${(k+1)/2}★ · ${b}"></div>`).join("")}</div>
+        <div class="hist-x"><span class="stars">★</span><span class="stars">★★★★★</span></div></div>
+      <div class="blk"><div class="sh"><h2>${t("st_months",{y:yNow})}</h2><span class="r">${thisYear.length}</span></div>
+        <div class="hist">${months.map(([m,v])=>`<div style="height:${v/mmax*100}%" title="${m} · ${v}"></div>`).join("")}</div>
+        <div class="hist-x note"><span>${months[0][0]}</span><span>${months[11][0]}</span></div></div>
+    </div>
+    <div class="cols2">
+      ${genres.length?`<div class="blk"><div class="sh"><h2>${t("st_genres")}</h2></div>${barList(genres)}</div>`:""}
+      <div class="blk"><div class="sh"><h2>${t("st_artists")}</h2></div>${barList(artists)}</div>
+    </div>
+    ${decades.length?`<div class="blk"><div class="sh"><h2>${t("st_decades")}</h2></div>${barList(decades)}</div>`:""}`;
+  // picked tracks
+  const picks=[]; S.log.forEach(e=>(((e.mb||{}).tracks)||[]).forEach(tr=>{ if(tr.star||tr.liked)picks.push({tr,e}); }));
+  if(picks.length)html+=`<div class="blk"><div class="sh"><h2>${t("st_picks")}</h2><span class="r">${picks.length}</span></div><ul>
+    ${picks.sort((a,b)=>(!!b.tr.star)-(!!a.tr.star)).map(({tr,e})=>`<li>${tr.star?'<span style="color:var(--gold)">★</span> ':""}${tr.liked?'<span style="color:var(--heart)">♥</span> ':""}<b>${esc(tr.title)}</b> — <a href="#/album/${encodeURIComponent(e.id)}" style="color:var(--muted)">${esc(e.album)}</a></li>`).join("")}</ul></div>`;
+  // ritual: chain view
+  if(P.ritual&&!S.demo){
+    const seq=sortedByDay();
+    html+=`<div class="blk"><div class="sh"><h2>${t("st_chain")}</h2></div><ul>${seq.map((e,i)=>{
+      if(i===0)return `<li><span class="mono" style="color:var(--faint)">${e.day}.</span> <b>${esc(e.album)}</b> — ${esc(e.artist)}</li>`;
+      const p=seq[i-1], pp=new Set(((p.mb||{}).producers||[]).map(pname));
+      const shared=[...(((e.mb||{}).producers||[]).map(pname).filter(x=>pp.has(x)).map(x=>"prod: "+x)),
+                    ...(((e.mb||{}).labels||[]).filter(x=>((p.mb||{}).labels||[]).includes(x)).map(x=>"label: "+x))];
+      const link=e.wild?`<span style="color:var(--red)">⟂ ${t("wildcard")}</span>`:(shared.length?`<span style="color:var(--gold)">→ ${esc(shared.join(" · "))}</span>`:`<span style="color:var(--faint)">→ ${t("st_link_none")}</span>`);
+      return `<li>${link}<br><span class="mono" style="color:var(--faint)">${e.day}.</span> <b>${esc(e.album)}</b> — ${esc(e.artist)}</li>`;
+    }).join("")}</ul></div>`;
+    const byI={}; S.log.forEach(e=>{ const r=num(e.rating); if(!e.intent||r==null)return; (byI[e.intent]=byI[e.intent]||[]).push(r); });
+    const av=(a)=>(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1);
+    if(Object.keys(byI).length)html+=`<div class="blk"><div class="sh"><h2>${t("st_intent")}</h2></div><ul>${Object.entries(byI).map(([k,a])=>`<li><b>${t("intent_"+k)}</b> → <span class="stars mono">${av(a)}</span> <span class="mono" style="color:var(--faint)">(n=${a.length})</span></li>`).join("")}</ul></div>`;
+  }
+  // mood: correlations
+  if(P.mood){
+    const pairs=[["m_valence","valence"],["m_arousal","arousal"],["m_prod","productivity"],["m_anx","anxiety"],["m_dep","depression"]];
+    const lines=pairs.map(([lbl,f])=>{
+      const rows=S.log.map(e=>[num(e[f]),num(e.rating)]).filter(x=>x[0]!=null&&x[1]!=null);
+      const r=pearson(rows.map(x=>x[0]),rows.map(x=>x[1]));
+      if(r==null)return `<li><b>${t(lbl)}</b> ↔ ${t("m_rating")} → ${t("st_insuff")} <span class="mono" style="color:var(--faint)">(n=${rows.length})</span></li>`;
+      const s=Math.abs(r)<0.2?t("r_weak"):Math.abs(r)<0.5?t("r_mid"):t("r_strong");
+      return `<li><b>${t(lbl)}</b> ↔ ${t("m_rating")} → <span class="mono">r=${r.toFixed(2)}</span> (${s}) <span class="mono" style="color:var(--faint)">(n=${rows.length})</span></li>`;
+    }).join("");
+    const byG={};
+    S.log.forEach(e=>{ const g=(e.mb&&e.mb.genres&&e.mb.genres[0])||"?"; const o=byG[g]=byG[g]||{v:[],a:[],r:[]};
+      const v=num(e.valence),a=num(e.arousal),r=num(e.rating); if(v!=null)o.v.push(v); if(a!=null)o.a.push(a); if(r!=null)o.r.push(r); });
+    const av=(a)=>a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):"—";
+    html+=`<div class="cols2">
+      <div class="blk"><div class="sh"><h2>${t("st_corr")}</h2><span class="r">pearson r</span></div><ul>${lines}</ul><p class="note" style="margin-top:6px">${t("st_corr_note")}</p></div>
+      <div class="blk"><div class="sh"><h2>${t("st_genre_mood")}</h2></div>
+        <table><tr><th></th><th>V</th><th>A</th><th>★</th><th>n</th></tr>${Object.entries(byG).sort((a,b)=>b[1].r.length-a[1].r.length).map(([g,o])=>`<tr><td>${esc(g)}</td><td class="mono">${av(o.v)}</td><td class="mono">${av(o.a)}</td><td class="mono stars">${av(o.r)}</td><td class="mono" style="color:var(--faint)">${o.r.length}</td></tr>`).join("")}</table></div>
+    </div>`;
+  }
+  return html;
+}
+
+function viewSettings(){
+  const kw=getKw2(), off=wikiSecsOff();
+  const accents=[["#C9A24B","Altın / Gold"],["#7FA8A0","Deniz camı / Sea glass"],["#B0784A","Bakır / Copper"],["#8FA86B","Zeytin / Olive"],["#A583B5","Leylak / Lilac"],["#C9704B","Kiremit / Brick"],["#40BCF4","Mavi / Blue"]];
+  const sel=(id,opts,cur,on)=>`<select id="${id}" onchange="${on}">${opts.map(([v,l])=>`<option value="${v}" ${String(cur)===String(v)?"selected":""}>${l}</option>`).join("")}</select>`;
+  return `<div class="sh"><h2>${t("nav_settings")}</h2></div>
+  <section class="set"><h3>${t("set_lang")}</h3>
+    ${sel("s-lang",[["tr","Türkçe"],["en","English"]],P.lang,"setPref('lang',this.value)")}</section>
+  <section class="set"><h3>${t("set_look")}</h3>
+    <div class="two" style="margin-top:10px">
+      <div><label class="f">${t("set_mode")}</label>${sel("s-mode",[["dark",t("dark")],["light",t("light")]],P.mode,"setPref('mode',this.value)")}</div>
+      <div><label class="f">${t("set_accent")}</label>${sel("s-acc",accents,P.accent,"setPref('accent',this.value)")}</div>
+      <div><label class="f">${t("set_grid")}</label>${sel("s-grid",[["s",t("grid_s")],["m",t("grid_m")],["l",t("grid_l")]],P.grid,"setPref('grid',this.value)")}</div>
+      <div><label class="f">${t("set_font")}</label>${sel("s-font",[["90","90%"],["100","100%"],["110","110%"]],P.font,"setPref('font',this.value)")}</div>
+    </div></section>
+  <section class="set"><h3>${t("set_modules")}</h3><p class="note">${t("set_modules_note")}</p>
+    ${[["mood","mod_mood"],["ritual","mod_ritual"],["autoBackup","mod_backup"]].map(([k,l])=>`<label class="tog"><input type="checkbox" ${P[k]?"checked":""} onchange="setPref('${k}',this.checked)" /><span><b>${t(l)}</b><span>${t(l+"_d")}</span></span></label>`).join("")}
+    ${P.ritual?`<div style="margin-top:10px;max-width:280px"><label class="f">${t("set_wild")}</label><input type="number" min="2" max="30" value="${wildInterval()}" onchange="lsSet('wildN',this.value||'7');localStorage.removeItem('nextWild');toast(t('saved'))" /></div>`:""}
+  </section>
+  <section class="set"><h3>${t("set_wiki")}</h3><p class="note">${t("set_wiki_note")}</p>
+    <div class="three" style="gap:6px">${WIKI_SECTIONS.map(s=>`<label style="display:flex;gap:6px;align-items:center;font-size:12px;color:var(--body)"><input type="checkbox" value="${s}" ${off.includes(s)?"":"checked"} onchange="saveWikiSecs()" style="width:auto" /> ${s}</label>`).join("")}</div>
+    <div style="margin-top:12px;max-width:280px"><label class="f">${t("set_hl")}</label><input type="number" min="5" max="15" value="${hlCount()}" onchange="lsSet('hlN',this.value||'8');toast(t('saved'))" /></div>
+  </section>
+  <section class="set"><h3>${t("set_kw")}</h3><p class="note">${t("set_kw_note")}</p>
+    <div style="display:grid;gap:10px">${["drama","lyric","prod","lineage","general","negative"].map(k=>`<div><label class="f">${t("kw_"+k)}</label><textarea id="kw-${k}" style="min-height:44px;font-size:12px">${esc(kw[k])}</textarea></div>`).join("")}</div>
+    <button class="btn sm" style="margin-top:10px" onclick="saveKw2()">${t("save")}</button>
+  </section>
+  <section class="set"><h3>${t("set_genius")}</h3><p class="note">${t("set_genius_note")}</p>
+    <div style="display:flex;gap:8px"><input id="s-gproxy" value="${esc(gproxy())}" placeholder="https://your-worker.your-name.workers.dev" /><button class="btn sm" onclick="lsSet('genius-proxy',$('s-gproxy').value.trim());toast(t('saved'))">${t("save")}</button></div>
+  </section>
+  <section class="set"><h3>${t("set_data")}</h3><p class="note">${t("set_data_note")}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="exportLog()">${t("export")}</button><button class="btn sm ghost" onclick="$('import-file').click()">${t("import")}</button><button class="btn sm danger" onclick="wipeAll()">${t("wipe")}</button></div>
+  </section>`;
+}
+function setPref(k,v){ P[k]=v; savePrefs(); applyTheme(); render(); }
+function saveWikiSecs(){ const off=[...document.querySelectorAll(".set input[type=checkbox][value]")].filter(c=>!c.checked).map(c=>c.value); lsSet("wikiSecsOff",JSON.stringify(off)); }
+function saveKw2(){ const o={}; ["drama","lyric","prod","lineage","general","negative"].forEach(k=>o[k]=$("kw-"+k).value.trim()); lsSet("kw2",JSON.stringify(o)); toast(t("saved")); }
+
+function render(){
+  const route=currentRoute();
+  renderChrome(route);
+  const v=$("view");
+  if(route.name==="album")v.innerHTML=viewAlbum(route.id);
+  else if(route.name==="diary")v.innerHTML=viewDiary();
+  else if(route.name==="stats")v.innerHTML=viewStats();
+  else if(route.name==="settings")v.innerHTML=viewSettings();
+  else v.innerHTML=viewAlbums();
+  const titles={albums:"",diary:t("nav_diary")+" · ",stats:t("nav_stats")+" · ",settings:t("nav_settings")+" · "};
+  const e=route.name==="album"&&findEntry(route.id);
+  document.title=(e?`${e.album} — ${e.artist} · `:(titles[route.name]||""))+"Albumboxd";
+}
+
+applyTheme();
 render();
-switchTab(localStorage.getItem("startTab")||"debrief");
+if(S.demo)queueCovers();
 </script>
 </body>
 </html>

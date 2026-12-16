@@ -1,77 +1,86 @@
 # Albumboxd
 
-Günlük albüm dinleme ritüeli için kişisel log + veri sitesi. Tek dosyalık statik HTML —
-build step yok, framework yok, dependency yok, sunucu yok. Yorum katmanı (dönem/soy hattı/
-anatomi/söz dünyası/trivia + zincir önerileri) bilinçli olarak sitede değil, Claude
-sohbetinde yaşar; site veriyi tutar, sohbet yorumlar.
+**A Letterboxd-style diary for albums.** Log what you listen to, rate it in half stars, write a few lines. Credits, cover art and context are fetched for you.
 
-## Ne yapar
+No account, no server, no build step. It's one HTML file, and your diary stays in your own browser.
 
-**Debrief (günlük kayıt):**
-- Gün sayacı otomatik; puan (0-5), valence/arousal slider'ları + canlı dörtlü duygu haritası
-- Opsiyonel eksenler: üretkenlik, anksiyete, depresif hissiyat (0-10), niyetlilik
-  (kendi seçim / zincir / wildcard)
-- Künye MusicBrainz'den otomatik: prodüktör, label, ilk yayın, tür etiketleri, tracklist
-- Albüm kapakları Cover Art Archive'dan (otomatik, key'siz)
-- Tracklist'te şarkı başına ★ (masterpiece) ve ♥ (wow) işaretleri — varsayılan katlanmış
-- Wikipedia: giriş özeti + "merak filtreli" highlight'lar (aşağıda)
-- Genius: şarkı bazlı topluluk açıklamaları, en yüksek oylular (Worker proxy ile)
-- Zincir Malzemesi: aynı label'dan dönem komşusu albümler
-- Claude Analizi alanı: sohbette üretilen analizi yapıştır, kayıtla arşivlensin
-- Kayıt başına serbest etiketler
+**→ [Open Albumboxd](https://mehmetemreak.github.io/albumboxd/)** · then hit *Try with sample data* to look around.
 
-**Wildcard (sürpriz zincir kırma):**
-Her N±2 günde bir (N ayarlanabilir, varsayılan 7) gizlice belirlenen bir gün wildcard'dır —
-önceden görünmez, o günü logladığında damga kırmızı çıkar. Amaç: scene-cluster'a
-sıkışmayı öngörülemez aralıklarla kırmak.
+<!-- Add a screenshot here once the site is live:
+![Albumboxd: album grid](docs/screenshot.png)
+-->
 
-**Merak Filtresi (Wikipedia highlight'ları):**
-Makalenin tamamı çekilir, cümleler kategorili anahtar kelimelerle skorlanır:
-drama ×3, söz/anlam ×3, prodüksiyon ×2, soy hattı ×2, genel ×1 — bölüm ağırlığıyla çarpılır
-(Lyrics/Themes öncelikli). Negatif liste (chart/sertifika gürültüsü) cümleyi tamamen eler.
-Kelime setleri, highlight sayısı (5-15) ve taranacak bölümler Ayarlar'dan değiştirilebilir.
+---
 
-**Geriye Bak:**
-- Zincir Görünümü: ardışık günler arası ortak prodüktör/label bağları otomatik etiketli
-- Seçilmiş Şarkılar: tüm ★/♥ havuzu (playlist hammaddesi)
-- Log tablosu + Pearson korelasyonları: valence/arousal/üretkenlik/anksiyete/depresyon ↔ puan
-- Tür bazında valence/arousal/puan ortalamaları; niyetlilik ↔ puan kırılımı
-- Arşivde arama (albüm/sanatçı/tür/etiket), sıralama, "Rastgele" gün butonu
+## Why
 
-**Veri güvenliği:**
-- Arşiv tarayıcının localStorage'ında; Export/Import ile JSON yedek
-- Her 7 kayıtta bir otomatik export; son yedekten 7+ gün geçince sidebar uyarısı
-- DİKKAT: Export JSON'u sağlık skorlarını da içerir — public repoya yüklerken bunu bil
+Streaming apps remember what you played but not what you thought about it. Albumboxd is a small, private place to keep that: one entry per album, with a rating, a heart and a note, plus the credits so you can follow producers, labels and scenes from one record to the next.
 
-**Ayarlar:**
-Koyu/açık tema, 6 vurgu rengi, yoğunluk, font ölçeği, kapak boyutu/gizleme,
-başlangıç sekmesi, wildcard aralığı, highlight sayısı, Wikipedia bölüm seçimi,
-merak filtresi kelime setleri, Genius proxy URL.
+It started as a personal ritual (one album a day, each chosen by following a thread from the last one) and grew into something anyone can use.
 
-## Kurulum
+## Features
 
-### Site (GitHub Pages, ~3 dk)
-1. Repo aç (public en kolayı; Pages private'ta ücretli planda çalışır).
-2. `index.html` + `README.md` + `worker.js`'i yükle (web arayüzünden "Add file → Upload files").
-3. Settings → Pages → Source: `Deploy from a branch` → `main` / `(root)` → Save.
-4. 1-2 dk sonra: `https://<kullanıcı-adın>.github.io/<repo-adı>/`
+- **Album grid.** Your log as a wall of covers, with search and sort by day, date, rating or release year.
+- **Album pages.** Blurred cover backdrop, your rating, ♥ and note, credits (producers, label, engineers), tracklist with ★/♥ per track, a Wikipedia summary and filtered highlights.
+- **Diary.** Month-by-month list, Letterboxd style.
+- **Stats.** Totals, streaks, rating distribution, top genres and artists, decades, albums per month.
+- **Bilingual.** Türkçe / English, picked from your browser and changeable in Settings.
+- **Optional modules** (Settings → Modules):
+  - *Mood tracking*: valence/arousal, productivity, anxiety and low-mood fields, with correlations against ratings.
+  - *Ritual*: day counter, surprise *wildcard* days that break the chain, intent field, chain view.
+  - *Auto backup*: downloads a JSON backup every 7 entries.
+- **Genius annotations** (optional) through your own free Cloudflare Worker.
 
-### Genius proxy (opsiyonel, ~10 dk)
-Genius API tarayıcıya CORS vermez; araya ücretsiz bir Cloudflare Worker girer.
-1. genius.com/api-clients → New API Client → **Client Access Token**'ı kopyala.
-   (App website URL zorunlu; canlı site adresini ya da GitHub profil linkini yaz.)
-2. dash.cloudflare.com → Workers & Pages → Create → **"Start with Hello World!"** →
-   editördeki örneği sil, `worker.js` içeriğini yapıştır → Deploy.
-3. Worker → Settings → Variables → **Secrets** → `GENIUS_TOKEN` = token → tekrar Deploy.
-4. Worker URL'ini sitede Ayarlar → Genius Proxy alanına gir.
+## Where the data comes from
 
-Ne çeker: şarkı başına topluluk açıklamaları (sözlerin *yorumu*), sanatçı doğrulamalı,
-★/♥ işaretli şarkılar öncelikli. Ne çekmez: sözlerin kendisi — API zaten vermez.
+| What | Source |
+|---|---|
+| Credits, tracklist, genres, label | [MusicBrainz](https://musicbrainz.org) |
+| Cover art | [Cover Art Archive](https://coverartarchive.org) |
+| Context and highlights | [Wikipedia](https://en.wikipedia.org) |
+| Song annotations (optional) | [Genius](https://genius.com) via your own proxy |
 
-## Mimari notlar
+No AI is involved, so nothing is made up: everything shown is linked to its source. Highlights are picked by keyword matching (editable in Settings), not by meaning.
 
-- **LLM yok = halüsinasyon yok.** Künye MusicBrainz, bağlam Wikipedia, açıklamalar Genius —
-  hepsi kaynak linkli. Yorum işi Claude sohbetinde yapılır, "Claude Analizi" alanına yapıştırılır.
-- **MusicBrainz rate limit:** 1 istek/sn; kod ~1.1 sn arayla sıralar, bir kayıt ~3-4 sn sürer.
-- **Highlight filtresi kelime eşleştirmedir, anlam değil** — ~%70 ön eleme; kaçanlar için
-  makale linki ve sohbet var.
+## Your data
+
+- Everything lives in your browser's `localStorage`. Nothing is sent anywhere except the lookups above.
+- **Clearing your browser data clears your diary.** Use *Settings → Export* regularly; the site reminds you after 7 days.
+- Exports can contain mood/health fields if you use that module. Don't commit them to a public repo.
+
+## Run your own copy
+
+You don't need to: the hosted page works for everyone, and each visitor's diary is separate. If you want your own:
+
+1. Fork this repo.
+2. *Settings → Pages → Deploy from a branch → `main` / root.*
+3. Open `https://<your-username>.github.io/albumboxd/` after a minute or two.
+
+Or just download `index.html` and open it locally.
+
+## Genius annotations (advanced, optional)
+
+Genius doesn't allow direct browser requests (CORS), so a tiny proxy sits in between. About 10 minutes, free:
+
+1. Create an API client at [genius.com/api-clients](https://genius.com/api-clients) and copy the **Client Access Token**.
+2. In Cloudflare: *Workers & Pages → Create → Start with Hello World*, paste the contents of [`worker.js`](worker.js), deploy.
+3. In the worker's *Settings → Variables and Secrets*, add a secret named `GENIUS_TOKEN` with your token.
+4. In Albumboxd: *Settings → Genius proxy*, paste your worker URL.
+
+Tip: your worker answers anyone who knows its URL. To keep your Genius quota to yourself, change `Access-Control-Allow-Origin` in `worker.js` from `*` to your own site's origin.
+
+## Architecture notes
+
+- Single `index.html`: HTML, CSS and vanilla JS. No framework, no dependencies, no build.
+- Hash routing (`#/`, `#/diary`, `#/stats`, `#/album/<id>`), so it works on GitHub Pages without config.
+- MusicBrainz allows ~1 request/second; logging an album takes ~3–4 s.
+- Data has a schema version. Older diaries are migrated automatically, and an untouched copy of the pre-migration data is kept under `album-rituel:pre-v3-backup`.
+- Day numbers are stored with each entry, so deleting one doesn't renumber the rest.
+
+## Türkçe özet
+
+Albumboxd, albümler için bir Letterboxd. Dinlediğini logla, yarım yıldızla puanla, ♥ ve not ekle. Künye MusicBrainz'den, kapak Cover Art Archive'dan, bağlam Wikipedia'dan otomatik gelir. Hesap ve sunucu yok: veri tarayıcında kalır, düzenli olarak *Ayarlar → Dışa aktar* ile yedekle. Ruh hâli takibi ve günlük ritüel (gün sayacı, wildcard, zincir) Ayarlar'dan açılan opsiyonel modüller.
+
+## License
+
+[MIT](LICENSE)
