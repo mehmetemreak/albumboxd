@@ -954,7 +954,7 @@ function renderChrome(route){
     if(!last||Date.now()-last>7*86400000)b.push(`<div class="banner warn"><span class="sp">${t("backup_warn")}</span><button class="btn sm danger" onclick="exportLog()">${t("backup_now")}</button></div>`);
   }
   $("banners").innerHTML=b.join("");
-  $("foot").innerHTML=t("foot",{src:`<a href="https://github.com/mehmetemreak/albumboxd" target="_blank" rel="noopener">GitHub</a> · MusicBrainz · Cover Art Archive · Wikipedia`});
+  $("foot").innerHTML=t("foot",{src:`<a href="https://github.com/mehmetemreak/albumboxd" target="_blank" rel="noopener">GitHub</a> · <a href="https://buymeacoffee.com/mehmetemreak" target="_blank" rel="noopener">Buy Me a Coffee</a> · <a href="https://kreosus.com/mehmetemreak" target="_blank" rel="noopener">Kreosus</a> · MusicBrainz · Cover Art Archive · Wikipedia`});
 }
 
 function viewEmpty(){
